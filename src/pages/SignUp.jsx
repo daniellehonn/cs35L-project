@@ -1,8 +1,7 @@
 import { useState } from 'react'
-import './App.css'
 
-function App() {
-  const [mode, setMode] = useState('login')
+function SignUp() {
+  const [mode, setMode] = useState('signup')
   const [email, setEmail] = useState(null)
   const [error, setError] = useState(null)
 
@@ -53,4 +52,4 @@ function App() {
   )
 }
 
-export default App
+export default SignUp
