@@ -7,6 +7,7 @@ function Home() {
       <Link to="/signup">
         <button type="button">Sign Up</button>
       </Link>
+      <p><Link to="/profile">Profile settings</Link></p>
     </div>
   )
 }
