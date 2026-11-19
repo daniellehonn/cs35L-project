@@ -1,0 +1,117 @@
+import { Link } from 'react-router-dom'
+import './UserProfile.css'
+
+// These are SVG Icons using path commands
+const icons = {
+  profile: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 8 0 0 1 16 0',
+  privacy: 'M8 10V7a4 4 0 0 1 8 0v3M5 10h14a1 1 0 0 1 1 1v9H4v-9a1 1 0 0 1 1-1Z',
+  notifications: 'M5 16c2-2 2-4 2-7a5 5 0 0 1 10 0c0 3 0 5 2 7l1 2H4ZM10 21h4',
+  preferences: 'M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0ZM14 10a2 2 0 1 0-4 0 2 2 0 0 0 4 0Z',
+  link: 'm10 13 4-4m-6 2-2 2a4 4 0 0 0 6 6l3-3m1-5 2-2a4 4 0 0 0-6-6L9 6',
+}
+
+function Icon({ name }) {
+  return (
+    <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24"
+      fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+      <path d={icons[name]} />
+    </svg>
+  )
+}
+
+function SettingsSection({ id, title, description, children }) {
+  return (
+    <section id={id} className="settings-card">
+      <header className="card-heading">
+        <span className="icon-tile"><Icon name={id} /></span>
+        <div>
+          <h2>{title}</h2>
+          {description && <p>{description}</p>}
+        </div>
+      </header>
+      {children}
+    </section>
+  )
+}
+
+export default function UserProfile() {
+  return (
+    <div className="profile-page">
+      <header className="profile-topbar">
+        <Link className="brand" to="/">
+          <span className="brand-mark" aria-hidden="true">✧</span>
+          <span>THREAD<b>MAP</b></span>
+        </Link>
+        <Link className="back-link" to="/"><span aria-hidden="true">‹</span> Back to home</Link>
+        <span className="avatar" aria-label="Avery Rose">AR</span>
+      </header>
+
+      <main className="settings-layout">
+        <aside>
+          <p className="eyebrow">Account</p>
+          <h1>Settings</h1>
+          <p>Manage your profile, privacy, and ThreadMap preferences.</p>
+          <nav aria-label="Settings sections">
+            <a href="#profile"><Icon name="profile" /> Profile</a>
+            <a href="#privacy"><Icon name="privacy" /> Privacy</a>
+            <a href="#notifications"><Icon name="notifications" /> Notifications</a>
+            <a href="#preferences"><Icon name="preferences" /> Preferences</a>
+          </nav>
+        </aside>
+
+        <form className="settings-form">
+          <SettingsSection id="profile" title="Account info" description="Your public identity on ThreadMap.">
+            <div className="account-fields">
+              <label>Display name
+                <input name="displayName" defaultValue="Avery Rose" />
+              </label>
+              <label>Username
+                <span className="username-field">
+                  <span aria-hidden="true">@</span>
+                  <input name="username" defaultValue="averyrose" />
+                </span>
+              </label>
+              <label className="full-width">Email address
+                <input name="email" type="email" placeholder="you@example.com" />
+              </label>
+              <label className="full-width">Public bio
+                <textarea name="bio" rows="3" defaultValue="Relaxed vintage layers, easy everyday basics, and pieces with a little UCLA spirit." />
+              </label>
+            </div>
+
+            <div className="account-row">
+              <span className="icon-tile"><Icon name="link" /></span>
+              <div><strong>Linked accounts</strong><p>No social accounts connected</p></div>
+              <button type="button" disabled>Connect</button>
+            </div>
+            <div className="account-row">
+              <span className="icon-tile"><Icon name="privacy" /></span>
+              <div><strong>Password reset</strong><p>Available when sign-in is connected</p></div>
+              <button type="button" disabled>Reset</button>
+            </div>
+          </SettingsSection>
+
+          <SettingsSection id="privacy" title="Privacy" description="Choose who can see your activity and lists.">
+            <div className="privacy-options" role="radiogroup" aria-label="Activity and list visibility">
+              <label><input type="radio" name="visibility" value="public" defaultChecked /> Public</label>
+              <label><input type="radio" name="visibility" value="friends" /> Friends only</label>
+            </div>
+          </SettingsSection>
+
+          <SettingsSection id="notifications" title="Notifications">
+            <label><input type="checkbox" name="emailNotifications" /> Email notifications</label>
+          </SettingsSection>
+
+          <SettingsSection id="preferences" title="Preferences">
+            <label>Preferred area <input name="area" placeholder="e.g. Westwood" /></label>
+          </SettingsSection>
+
+          <footer className="settings-actions">
+            <button type="reset">Cancel</button>
+            <button type="button" className="save-button" disabled>Save changes</button>
+          </footer>
+        </form>
+      </main>
+    </div>
+  )
+}
