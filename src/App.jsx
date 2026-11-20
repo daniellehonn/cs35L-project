@@ -3,8 +3,8 @@ import Home from './pages/Home'
 import SignUp from './pages/SignUp'
 import UserProfile from './pages/UserProfile'
 import './App.css'
-import StoreDirectory from '../CS-35-Fall-2026-Project/src/components/StoreDirectory.jsx'
-import StoreDetails from '../CS-35-Fall-2026-Project/src/components/StoreDetails.jsx'
+import StoreDirectory from './pages/StoreDirectory.jsx'
+import StoreDetails from './pages/StoreDetails.jsx'
 
 function App() {
   return (
