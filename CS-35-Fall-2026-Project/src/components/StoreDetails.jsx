@@ -28,11 +28,23 @@ export default function StoreDetails() {
           </ul>
         </header>
 
-        <h2>Hours</h2>
-        <p>{store.hours}</p>
+        <div className="store-details__info">
+          <section>
+            <h2>Hours</h2>
+            <p>{store.hours}</p>
+          </section>
+          {store.phone && (
+            <section>
+              <h2>Contact</h2>
+              <a href={`tel:${store.phone.replace(/\D/g, '')}`}>{store.phone}</a>
+            </section>
+          )}
+        </div>
 
-        <h2>Phone</h2>
-        <p>{store.phone}</p>
+        <section id="store-reviews" className="store-details__reviews">
+          <h2>Reviews</h2>
+          <p>No reviews yet.</p>
+        </section>
       </article>
     </main>
   )
