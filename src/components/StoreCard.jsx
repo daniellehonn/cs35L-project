@@ -1,6 +1,6 @@
 // Displays a single store
 import { Link } from 'react-router-dom'
-import './components.css'
+import './StoreCard.css'
 
 function StoreCard({ store }) {
   return (
