@@ -1,4 +1,5 @@
 // Displays a single store
+import { Link } from 'react-router-dom'
 import './components.css'
 
 function StoreCard({ store }) {
@@ -6,7 +7,9 @@ function StoreCard({ store }) {
     <li className="card-container">
         <div className="card-image" aria-hidden="true"></div>
         <div className="card-info">
-          <h2>{store.name}</h2>
+        <h2>
+          <Link to={`/stores/${store.id}`}>{store.name}</Link>
+        </h2>
           <p>{store.location}</p>
           <p>Hours: {store.hours}</p>
           <p>Phone: {store.phone}</p>

@@ -1,7 +1,7 @@
 import StoreCard from './StoreCard.jsx'
 
 // Sample data for building the UI. Later this gets replaced by a Supabase fetch.
-const sampleStores = [
+export const sampleStores = [
   {
     id: 1,
     name: 'Bruin Books',
