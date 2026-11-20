@@ -16,19 +16,24 @@ export default function StoreDetails() {
   }
 
   return (
-    <main>
-      <Link to="/stores">← Back to the directory</Link>
-      <h1>{store.name}</h1>
-      <p>{store.categories.join(' · ')}</p>
+    <main className="store-details">
+      <Link to="/stores">← All stores</Link>
 
-      <h2>Location</h2>
-      <p>{store.location}</p>
+      <article className="store-details__panel">
+        <header>
+          <h1>{store.name}</h1>
+          <p className="store-details__location">{store.location}</p>
+          <ul className="store-details__tags" aria-label="Categories">
+            {store.categories.map((category) => <li key={category}>{category}</li>)}
+          </ul>
+        </header>
 
-      <h2>Hours</h2>
-      <p>{store.hours}</p>
+        <h2>Hours</h2>
+        <p>{store.hours}</p>
 
-      <h2>Phone</h2>
-      <p>{store.phone}</p>
+        <h2>Phone</h2>
+        <p>{store.phone}</p>
+      </article>
     </main>
   )
 }
