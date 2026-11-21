@@ -20,6 +20,8 @@ describe('StoreDirectory', () => {
   it('lists every store once loaded', async () => {
     renderPage()
     expect(await screen.findByRole('link', { name: 'Bruin Books' })).toBeInTheDocument()
-    expect(screen.getAllByRole('listitem')).toHaveLength(6)
+    const storeLinks = screen.getAllByRole('link')
+    expect(storeLinks).toHaveLength(6)
+    expect(storeLinks[0]).toHaveAttribute('href', '/stores/1')
   })
 })
