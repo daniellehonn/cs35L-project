@@ -115,3 +115,21 @@ flowchart LR
 ```
 
 Rectangles are tables, diamonds are relationships, and rounded shapes are attributes (only keys are shown). The numbers on the lines are cardinalities. A user has many sessions (1–N) and at most one profile (1–1, optional), because the profile row is only created on the first save. The other columns are `email`, `password_hash` and `created_at` in `users`; `created_at` and `expires_at` in `sessions`; and `display_name`, `username`, `bio`, `visibility`, `email_notifications` and `area` in `user_profiles`. `username` is `UNIQUE` (the source of the 409), `users.email` is also `UNIQUE`, sessions expire 7 days after they're created, and deleting a user deletes its sessions and profile.
+
+## Database setup
+
+As a MySQL admin (root), create the schema and the app user:
+
+```bash
+mysql -u root -p < server/schema.sql
+mysql -u root -p < server/db-user.sql
+```
+
+Edit the `change-me` password in `server/db-user.sql` before running it. Then copy `.env.example` to `.env.local` and set `MYSQL_PASSWORD` to that password.
+
+## Security
+
+- The app connects as `cs35l_app`, which can only `SELECT`, `INSERT`, `UPDATE` and `DELETE` in `cs35l_project`. It cannot drop or alter tables, and there is no fallback to root.
+- `POST /api/logout` deletes the session row and clears the `access_token` cookie.
+- The session cookie is `httpOnly` and `sameSite: 'lax'`. It is also marked `secure` when `NODE_ENV=production`, so once deployed it is only sent over HTTPS, while local development over plain HTTP still works.
+- The `X-Powered-By: Express` header is disabled.
