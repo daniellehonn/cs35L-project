@@ -4,9 +4,15 @@ import { promisify } from 'node:util'
 import { pool } from './db.js'
 import { mysqlProfileRepository } from './profileDb.js'
 import { createProfileRouter } from './profileRoutes.js'
+import { readSessionToken } from './session.js'
 
 const scryptAsync = promisify(scrypt)
 const SESSION_DAYS = 7
+const COOKIE_OPTIONS = {
+  httpOnly: true,
+  sameSite: 'lax',
+  secure: process.env.NODE_ENV === 'production',
+}
 
 // Stored as "salt:hash", both hex.
 const hashPassword = async (password) => {
@@ -28,8 +34,7 @@ const startSession = async (res, user) => {
     [token, user.id, SESSION_DAYS],
   )
   res.cookie('access_token', token, {
-    httpOnly: true,
-    sameSite: 'lax',
+    ...COOKIE_OPTIONS,
     maxAge: SESSION_DAYS * 24 * 60 * 60 * 1000,
   })
   res.json({ email: user.email })
@@ -50,6 +55,7 @@ const readCredentials = (req, res) => {
 
 export function createApp({ profileRepository = mysqlProfileRepository } = {}) {
   const app = express()
+  app.disable('x-powered-by')
   app.use(express.json())
 
   app.post('/api/signup', async (req, res) => {
@@ -83,6 +89,18 @@ export function createApp({ profileRepository = mysqlProfileRepository } = {}) {
         return res.status(401).json({ error: 'Invalid login credentials' })
       }
       await startSession(res, user)
+    } catch (err) {
+      console.error(err)
+      res.status(500).json({ error: 'Something went wrong' })
+    }
+  })
+
+  app.post('/api/logout', async (req, res) => {
+    try {
+      const token = readSessionToken(req)
+      if (token) await pool.execute('DELETE FROM sessions WHERE token = ?', [token])
+      res.clearCookie('access_token', COOKIE_OPTIONS)
+      res.json({ ok: true })
     } catch (err) {
       console.error(err)
       res.status(500).json({ error: 'Something went wrong' })
