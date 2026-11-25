@@ -10,9 +10,9 @@ ThreadMap is a single-page React app backed by an Express JSON API and a MySQL d
 flowchart LR
     App["«component»<br/>React App"]
     IStatic(("Static frontend"))
-    IProxy(("HTTP API"))
+    IProxy(("HTTP API (proxy)"))
     Vite["«component»<br/>Vite Dev Server<br/><i>dev only</i>"]
-    IHttp(("HTTP API"))
+    IHttp(("HTTP API (Express)"))
     API["«component»<br/>Express API Server"]
     ISql(("SQL"))
     DB["«component»<br/>MySQL Database"]
@@ -30,11 +30,18 @@ flowchart LR
 | Interface | Operations | Provided by | Required by |
 |---|---|---|---|
 | Static frontend | `GET /` (HTML, JS, CSS) | Vite Dev Server | React App |
-| HTTP API (Vite proxy) | `POST /api/signup`, `POST /api/login`, `POST /api/logout`, `GET /api/profile`, `PUT /api/profile` | Vite Dev Server | React App |
-| HTTP API (Express, port 3001) | the same five endpoints, forwarded unchanged | Express API Server | Vite Dev Server |
+| HTTP API (proxy) | `POST /api/signup`, `POST /api/login`, `POST /api/logout`, `GET /api/profile`, `PUT /api/profile` | Vite Dev Server | React App |
+| HTTP API (Express) | the same five endpoints, forwarded unchanged | Express API Server | Vite Dev Server |
 | SQL (mysql2 pool) | `SELECT`/`INSERT` on `users`, `sessions`, `user_profiles`; `UPDATE user_profiles`; `DELETE sessions`; `START TRANSACTION`/`COMMIT`/`ROLLBACK` | MySQL Database | Express API Server |
 
-Each circle is an interface. A solid line joins it to the component that provides it, and a dashed `requires` arrow comes from the component that uses it, since Mermaid has no ball-and-socket shapes. The React App reaches the server only through the five HTTP endpoints, and only the Express API Server talks to MySQL. The Vite Dev Server runs only in development, where it serves the frontend and forwards `/api` requests to Express on port 3001. The store pages (`/stores`, `/stores/:storeId`) use hard-coded data and don't call the API.
+How to read it: each circle is an interface, a solid line joins it to the component that provides it, and a dashed `requires` arrow comes from the component that uses it (Mermaid has no ball-and-socket shapes).
+
+- The React App reaches the server only through the five HTTP endpoints.
+- `/signup` calls `POST /api/signup`, `POST /api/login` and `POST /api/logout`; `/profile` calls `GET /api/profile` and `PUT /api/profile`.
+- Only the Express API Server talks to MySQL.
+- The Vite Dev Server runs only in development.
+- Vite serves the frontend and forwards `/api` requests to Express on port 3001.
+- The store pages (`/stores`, `/stores/:storeId`) use hard-coded data and don't call the API.
 
 ### 2. Sequence diagram (behavioral view): save profile settings
 
@@ -88,7 +95,14 @@ sequenceDiagram
     deactivate app
 ```
 
-Vite is left out because its proxy forwards requests unchanged. `findSession` runs only when the `access_token` cookie is present; otherwise the request goes straight to 401. A taken username makes the `UPDATE` that sets `username` fail on its `UNIQUE` constraint (`ER_DUP_ENTRY`), so the whole transaction rolls back and the server returns 409. Any other error returns 500 "Something went wrong. Please try again." Loading the page works the same way: `GET /api/profile` checks the session, reads the profile with `findSettings`, and returns 200, or 401/500 on failure.
+The diagram follows one profile save, from clicking "Save changes" to the server's response.
+
+- Vite is left out because its proxy forwards requests unchanged.
+- `findSession` runs only when the `access_token` cookie is present and well-formed (64 lowercase hex characters); otherwise the request goes straight to 401.
+- A taken username makes the `UPDATE` that sets `username` fail on its `UNIQUE` constraint (`ER_DUP_ENTRY`).
+- The whole transaction then rolls back, and the server returns 409.
+- Any other error returns 500 "Something went wrong. Please try again."
+- Loading the page works the same way: `GET /api/profile` checks the session, reads the profile with `findSettings`, and returns 200, or 401/500 on failure.
 
 ### 3. ER diagram (data view, Chen notation)
 
@@ -114,7 +128,20 @@ flowchart LR
     profiles --- profiles_userId
 ```
 
-Rectangles are tables, diamonds are relationships, and rounded shapes are attributes (only keys are shown). The numbers on the lines are cardinalities. A user has many sessions (1–N) and at most one profile (1–1, optional), because the profile row is only created on the first save. The other columns are `email`, `password_hash` and `created_at` in `users`; `created_at` and `expires_at` in `sessions`; and `display_name`, `username`, `bio`, `visibility`, `email_notifications` and `area` in `user_profiles`. `username` is `UNIQUE` (the source of the 409), `users.email` is also `UNIQUE`, sessions expire 7 days after they're created (or are deleted on logout), and deleting a user deletes its sessions and profile.
+The database has three tables, linked by two relationships.
+
+- Rectangles are tables, diamonds are relationships, and rounded shapes are attributes (only keys are shown).
+- The numbers on the lines are cardinalities.
+- A user has many sessions (1–N).
+- A user has at most one profile (1–1, optional), because the profile row is only created on the first save.
+- The other columns are:
+  - `users`: `email`, `password_hash`, `created_at`
+  - `sessions`: `created_at`, `expires_at`
+  - `user_profiles`: `display_name`, `username`, `bio`, `visibility`, `email_notifications`, `area`
+- `username` is `UNIQUE` (the source of the 409).
+- `users.email` is also `UNIQUE`.
+- Sessions expire 7 days after they're created, or are deleted on logout.
+- Deleting a user deletes its sessions and profile.
 
 ## Database setup
 
