@@ -22,8 +22,19 @@ function SignUp() {
     }
   }
 
+  const handleLogout = async () => {
+    await fetch('/api/logout', { method: 'POST' })
+    setEmail(null)
+    setMode('login')
+  }
+
   if (email) {
-    return <p>Logged in as {email}</p>
+    return (
+      <div>
+        <p>Logged in as {email}</p>
+        <button type="button" onClick={handleLogout}>Log out</button>
+      </div>
+    )
   }
 
   return (

@@ -1,12 +1,13 @@
 import { Router } from 'express'
 import { parseSettings, profileResponse } from './profileSettings.js'
+import { readSessionToken } from './session.js'
 
 export function createProfileRouter(profileRepository) {
   const router = Router()
 
   async function requireSession(req, res, signInMessage) {
     res.set('Cache-Control', 'no-store')
-    const token = req.get('cookie')?.match(/(?:^|;\s*)access_token=([a-f0-9]{64})(?=;|$)/)?.[1]
+    const token = readSessionToken(req)
     const session = token ? await profileRepository.findSession(token) : null
     if (session && session.expiresAt > Date.now()) return session
 
