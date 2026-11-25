@@ -46,7 +46,42 @@ const readCredentials = (req, res) => {
   return { email: email.trim().toLowerCase(), password }
 }
 
-export function createApp() {
+const defaultSettings = {
+  displayName: '',
+  username: '',
+  bio: '',
+  visibility: 'public',
+  emailNotifications: false,
+  area: '',
+}
+
+const mysqlProfileRepository = {
+  async findSession(token) {
+    const [rows] = await pool.execute(
+      `SELECT s.user_id AS userId, u.email,
+              UNIX_TIMESTAMP(s.expires_at) * 1000 AS expiresAt
+       FROM sessions AS s
+       JOIN users AS u ON u.id = s.user_id
+       WHERE s.token = ?`,
+      [token],
+    )
+    return rows[0] ?? null
+  },
+
+  async findSettings(userId) {
+    const [rows] = await pool.execute(
+      `SELECT display_name AS displayName, COALESCE(username, '') AS username,
+              bio, visibility, email_notifications AS emailNotifications, area
+       FROM user_profiles WHERE user_id = ?`,
+      [userId],
+    )
+    const settings = rows[0]
+    if (!settings) return null
+    return { ...settings, emailNotifications: Boolean(settings.emailNotifications) }
+  },
+}
+
+export function createApp({ profileRepository = mysqlProfileRepository } = {}) {
   const app = express()
   app.use(express.json())
 
@@ -84,6 +119,25 @@ export function createApp() {
     } catch (err) {
       console.error(err)
       res.status(500).json({ error: 'Something went wrong' })
+    }
+  })
+
+  app.get('/api/profile', async (req, res) => {
+    res.set('Cache-Control', 'no-store')
+    const token = req.get('cookie')?.match(/(?:^|;\s*)access_token=([a-f0-9]{64})(?=;|$)/)?.[1]
+
+    try {
+      const session = token ? await profileRepository.findSession(token) : null
+      if (!session || !(session.expiresAt > Date.now())) {
+        return res.status(401).json({ error: 'Please sign in to view your profile' })
+      }
+
+      // Load saved settings, if they exist
+      const settings = await profileRepository.findSettings(session.userId)
+      return res.json({ email: session.email, ...(settings ?? defaultSettings) })
+    } catch (err) {
+      console.error(err)
+      return res.status(500).json({ error: 'Unable to load profile' })
     }
   })
 
