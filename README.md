@@ -30,11 +30,11 @@ flowchart LR
 | Interface | Operations | Provided by | Required by |
 |---|---|---|---|
 | Static frontend | `GET /` (HTML, JS, CSS) | Vite Dev Server | React App |
-| HTTP API (Vite proxy) | `POST /api/signup`, `POST /api/login`, `GET /api/profile`, `PUT /api/profile` | Vite Dev Server | React App |
-| HTTP API (Express, port 3001) | the same four endpoints, forwarded unchanged | Express API Server | Vite Dev Server |
-| SQL (mysql2 pool) | `SELECT`/`INSERT` on `users`, `sessions`, `user_profiles`; `UPDATE user_profiles`; `START TRANSACTION`/`COMMIT`/`ROLLBACK` | MySQL Database | Express API Server |
+| HTTP API (Vite proxy) | `POST /api/signup`, `POST /api/login`, `POST /api/logout`, `GET /api/profile`, `PUT /api/profile` | Vite Dev Server | React App |
+| HTTP API (Express, port 3001) | the same five endpoints, forwarded unchanged | Express API Server | Vite Dev Server |
+| SQL (mysql2 pool) | `SELECT`/`INSERT` on `users`, `sessions`, `user_profiles`; `UPDATE user_profiles`; `DELETE sessions`; `START TRANSACTION`/`COMMIT`/`ROLLBACK` | MySQL Database | Express API Server |
 
-Each circle is an interface. A solid line joins it to the component that provides it, and a dashed `requires` arrow comes from the component that uses it, since Mermaid has no ball-and-socket shapes. The React App reaches the server only through the four HTTP endpoints, and only the Express API Server talks to MySQL. The Vite Dev Server runs only in development, where it serves the frontend and forwards `/api` requests to Express on port 3001. The store pages (`/stores`, `/stores/:storeId`) use hard-coded data and don't call the API.
+Each circle is an interface. A solid line joins it to the component that provides it, and a dashed `requires` arrow comes from the component that uses it, since Mermaid has no ball-and-socket shapes. The React App reaches the server only through the five HTTP endpoints, and only the Express API Server talks to MySQL. The Vite Dev Server runs only in development, where it serves the frontend and forwards `/api` requests to Express on port 3001. The store pages (`/stores`, `/stores/:storeId`) use hard-coded data and don't call the API.
 
 ### 2. Sequence diagram (behavioral view): save profile settings
 
@@ -114,7 +114,7 @@ flowchart LR
     profiles --- profiles_userId
 ```
 
-Rectangles are tables, diamonds are relationships, and rounded shapes are attributes (only keys are shown). The numbers on the lines are cardinalities. A user has many sessions (1–N) and at most one profile (1–1, optional), because the profile row is only created on the first save. The other columns are `email`, `password_hash` and `created_at` in `users`; `created_at` and `expires_at` in `sessions`; and `display_name`, `username`, `bio`, `visibility`, `email_notifications` and `area` in `user_profiles`. `username` is `UNIQUE` (the source of the 409), `users.email` is also `UNIQUE`, sessions expire 7 days after they're created, and deleting a user deletes its sessions and profile.
+Rectangles are tables, diamonds are relationships, and rounded shapes are attributes (only keys are shown). The numbers on the lines are cardinalities. A user has many sessions (1–N) and at most one profile (1–1, optional), because the profile row is only created on the first save. The other columns are `email`, `password_hash` and `created_at` in `users`; `created_at` and `expires_at` in `sessions`; and `display_name`, `username`, `bio`, `visibility`, `email_notifications` and `area` in `user_profiles`. `username` is `UNIQUE` (the source of the 409), `users.email` is also `UNIQUE`, sessions expire 7 days after they're created (or are deleted on logout), and deleting a user deletes its sessions and profile.
 
 ## Database setup
 
