@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom'
-import { sampleStores } from './StoreDirectory.jsx'
+import { sampleStores } from '../api/stores.js'
 import './StoreDetails.css'
 
 export default function StoreDetails() {
