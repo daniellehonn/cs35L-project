@@ -63,7 +63,7 @@ function getAllCategories(stores) {
 }
 
 {/* helper functions to filter stores by category  */} 
-function filterStoresByCategory(stores, category) {
+export function filterStoresByCategory(stores, category) {
   if (category === 'All') return stores
   return stores.filter((store) => store.categories.includes(category))
 }
