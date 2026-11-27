@@ -1,0 +1,60 @@
+.store-rating {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid #dce2e7;
+}
+
+.store-rating__average {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 650;
+}
+
+.store-rating__count,
+.store-rating__mine {
+  margin: 4px 0 0;
+  color: #526674;
+}
+
+.store-rating form {
+  margin-top: 16px;
+}
+
+.store-rating__stars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0 0 12px;
+  padding: 0;
+  border: none;
+}
+
+.store-rating__stars legend {
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.store-rating__stars label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.store-rating button {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 8px;
+  background: #40497c;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.store-rating button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.store-rating__error {
+  color: #b42318;
+}

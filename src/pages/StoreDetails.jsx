@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
 import { sampleStores } from '../api/stores.js'
+import StoreRating from '../components/StoreRating.jsx'
 import './StoreDetails.css'
 
 export default function StoreDetails() {
@@ -40,6 +41,8 @@ export default function StoreDetails() {
             </section>
           )}
         </div>
+
+        <StoreRating storeId={store.id} />
 
         <section id="store-reviews" className="store-details__reviews">
           <h2>Reviews</h2>
