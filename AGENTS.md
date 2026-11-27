@@ -82,7 +82,6 @@ At the beginning of each file you change, add a documentation block for each pro
 // [GenAI Use] Prompt: "[Full prompt.]"
 // [GenAI Use] Model & effort: "[Model and reasoning effort, if available.]"
 // [GenAI Use] Context: "[Files used as context.]"
-// [GenAI Use] Chat output: "[Your response/explanation.]"
 // [GenAI Use] Changes made/location: "[What changed and where to find it by component, function, or section, rather than line number.]"
 // [GenAI Use] Reflection: Waiting for Reflection
 // [GenAI Use] Documentation -------
