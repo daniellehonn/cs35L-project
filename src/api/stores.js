@@ -116,3 +116,11 @@ export const sampleStores = [
   },
 ]
 // [GenAI Use] LLM Response End
+
+export async function getStores() {
+  return sampleStores
+}
+
+export async function getStore(id) {
+  return sampleStores.find((s) => String(s.id) === String(id)) ?? null
+}
