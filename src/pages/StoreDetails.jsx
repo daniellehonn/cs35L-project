@@ -1,5 +1,18 @@
+// [GenAI Use] Documentation -------
+// [GenAI Use] Prompt ID: "TM-HOME-GREEN-001"
+// [GenAI Use] Prompt: "Next"
+// [GenAI Use] Model & effort: "GPT-6.2 Astra (Codex). Reasoning effort: Unavailable."
+// [GenAI Use] Context: "src/pages/StoreDirectory.jsx and src/api/stores.js."
+// [GenAI Use] Changes made/location: "Updated the store catalog import for the existing detail route."
+// [GenAI Use] Reflection: Waiting for Reflection
+// [GenAI Use] Documentation -------
+
+// [GenAI Use] Prompt ID: "TM-HOME-GREEN-001"
+// [GenAI Use] Prompt: "Look up store details in the shared frontend catalog."
+// [GenAI Use] LLM Response Start
+import { sampleStores } from '../api/stores.js'
+// [GenAI Use] LLM Response End
 import { Link, useParams } from 'react-router-dom'
-import { sampleStores } from './StoreDirectory.jsx'
 import './StoreDetails.css'
 
 export default function StoreDetails() {

@@ -1,56 +1,18 @@
-import StoreCard from '../components/StoreCard.jsx'
+// [GenAI Use] Documentation -------
+// [GenAI Use] Prompt ID: "TM-HOME-GREEN-001"
+// [GenAI Use] Prompt: "Next"
+// [GenAI Use] Model & effort: "GPT-6.2 Astra (Codex). Reasoning effort: Unavailable."
+// [GenAI Use] Context: "The original directory, its StoreCard, and the shared sample catalog."
+// [GenAI Use] Changes made/location: "The directory now imports the same records as the homepage and detail route."
+// [GenAI Use] Reflection: Waiting for Reflection
+// [GenAI Use] Documentation -------
 
-// Sample data for building the UI. Later this gets replaced by a Supabase fetch.
-export const sampleStores = [
-  {
-    id: 1,
-    name: 'Bruin Books',
-    categories: ['Books', 'Stationery'],
-    location: 'Floor 1, Unit 104',
-    hours: '9am - 8pm',
-    phone: '(310) 555-0101',
-  },
-  {
-    id: 2,
-    name: 'Westwood Coffee Co.',
-    categories: ['Food & Drink', 'Cafe'],
-    location: 'Floor 1, Unit 110',
-    hours: '7am - 6pm',
-    phone: '(310) 555-0142',
-  },
-  {
-    id: 3,
-    name: 'Pixel Electronics',
-    categories: ['Electronics'],
-    location: 'Floor 2, Unit 201',
-    hours: '10am - 9pm',
-    phone: '(310) 555-0177',
-  },
-  {
-    id: 4,
-    name: 'Threadline Apparel',
-    categories: ['Clothing'],
-    location: 'Floor 2, Unit 215',
-    hours: '10am - 9pm',
-    phone: '(310) 555-0123',
-  },
-  {
-    id: 5,
-    name: 'Green Leaf Market',
-    categories: ['Grocery', 'Food & Drink'],
-    location: 'Floor 1, Unit 120',
-    hours: '8am - 10pm',
-    phone: '(310) 555-0190',
-  },
-  {
-    id: 6,
-    name: 'Sole Search Shoes',
-    categories: ['Clothing', 'Shoes'],
-    location: 'Floor 2, Unit 222',
-    hours: '10am - 8pm',
-    phone: '(310) 555-0158',
-  },
-]
+// [GenAI Use] Prompt ID: "TM-HOME-GREEN-001"
+// [GenAI Use] Prompt: "Read the shared catalog in the store directory."
+// [GenAI Use] LLM Response Start
+import { sampleStores } from '../api/stores.js'
+// [GenAI Use] LLM Response End
+import StoreCard from '../components/StoreCard.jsx'
 
 function StoreDirectory() {
   return (
