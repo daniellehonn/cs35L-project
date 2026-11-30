@@ -6,14 +6,19 @@
 
 .store-rating__average {
   margin: 0;
-  font-size: 28px;
-  font-weight: 650;
+  font-size: 18px;
+  font-weight: 600;
 }
 
 .store-rating__count,
 .store-rating__mine {
   margin: 4px 0 0;
   color: #526674;
+}
+
+.store-rating a {
+  display: inline-block;
+  margin-top: 8px;
 }
 
 .store-rating form {

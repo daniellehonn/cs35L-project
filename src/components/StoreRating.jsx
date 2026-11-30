@@ -35,7 +35,7 @@ export default function StoreRating({ storeId }) {
     setSaving(false)
   }
 
-  let summary = 'Loading ratings...'
+  let summary = error ? '' : 'Loading ratings...'
   if (rating && rating.count === 0) {
     summary = 'No ratings yet'
   } else if (rating) {

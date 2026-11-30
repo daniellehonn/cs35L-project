@@ -5,6 +5,7 @@ import { pool } from './db.js'
 import { mysqlProfileRepository } from './profileDb.js'
 import { createProfileRouter } from './profileRoutes.js'
 import { readSessionToken } from './session.js'
+import { createRatingsRouter } from './ratingsRoutes.js'
 
 const scryptAsync = promisify(scrypt)
 const SESSION_DAYS = 7
@@ -108,6 +109,7 @@ export function createApp({ profileRepository = mysqlProfileRepository } = {}) {
   })
 
   app.use('/api/profile', createProfileRouter(profileRepository))
+  app.use('/api/stores', createRatingsRouter())
 
   return app
 }
