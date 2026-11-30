@@ -1,0 +1,96 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "feature_type": "details",
+        "website": "https://maisonkitsune.com/us",
+        "opening_hours": "Mo-Sa 11:00-18:00; Su 11:00-17:00",
+        "name": "Maison Kitsune",
+        "contact": {
+          "phone": "+1 323-284-8866"
+        },
+        "wiki_and_media": {
+          "image": "https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Fmedia.maisonkitsune.com%2Fmedia%2Fcontentmanager%2Fcontent%2Fmaisonhero.jpg&f=1&nofb=1&ipt=7ad86c8036e36a52f28a27e720274605af20de076e3e639fe8d0e7000e2b6382&ipo=images"
+        },
+        "targeted_for": {
+          "woman": true,
+          "child": true
+        },
+        "commercial": {
+          "type": "clothes",
+          "clothes": "women"
+        },
+        "categories": [
+          "commercial",
+          "commercial.clothing",
+          "commercial.clothing.clothes",
+          "commercial.clothing.women"
+        ],
+        "datasource": {
+          "sourcename": "openstreetmap",
+          "attribution": "© OpenStreetMap contributors",
+          "license": "Open Database License",
+          "url": "https://www.openstreetmap.org/copyright",
+          "raw": {
+            "name": "Maison Kitsune",
+            "shop": "clothes",
+            "image": "https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Fmedia.maisonkitsune.com%2Fmedia%2Fcontentmanager%2Fcontent%2Fmaisonhero.jpg&f=1&nofb=1&ipt=7ad86c8036e36a52f28a27e720274605af20de076e3e639fe8d0e7000e2b6382&ipo=images",
+            "phone": "+1 323-284-8866",
+            "osm_id": 11391069605,
+            "clothes": "women",
+            "website": "https://maisonkitsune.com/us",
+            "osm_type": "n",
+            "check_date": "2024-09-30",
+            "addr:street": "West Sunset Boulevard",
+            "addr:postcode": 90026,
+            "opening_hours": "Mo-Sa 11:00-18:00; Su 11:00-17:00",
+            "addr:housenumber": 3816
+          }
+        },
+        "housenumber": "3816",
+        "street": "West Sunset Boulevard",
+        "city": "Los Angeles",
+        "county": "Los Angeles County",
+        "state": "California",
+        "state_code": "CA",
+        "postcode": "90026",
+        "country": "United States",
+        "country_code": "us",
+        "district": "Sunset Junction",
+        "suburb": "Los Feliz",
+        "quarter": "Silver Lake",
+        "formatted": "Maison Kitsune, 3816 West Sunset Boulevard, Los Angeles, CA 90026, United States of America",
+        "address_line1": "Maison Kitsune",
+        "address_line2": "3816 West Sunset Boulevard, Los Angeles, CA 90026, United States of America",
+        "lat": 34.0912032,
+        "lon": -118.2794339,
+        "iso3166_2": "US-CA",
+        "timezone": {
+          "name": "America/Los_Angeles",
+          "offset_STD": "-08:00",
+          "offset_DST": "-07:00",
+          "offset_STD_seconds": -28800,
+          "offset_DST_seconds": -25200,
+          "abbreviation_STD": "PST",
+          "abbreviation_DST": "PDT"
+        },
+        "place_id": "513379b93ee2915dc059ebcbe38bac0b4140f00103f901a5edf5a60200000092030e4d6169736f6e204b697473756e65"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -118.2794339,
+          34.0912032
+        ]
+      },
+      "bbox": [
+        -118.2794839,
+        34.0911532,
+        -118.2793839,
+        34.0912532
+      ]
+    }
+  ]
+}
