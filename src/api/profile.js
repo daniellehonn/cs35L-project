@@ -1,8 +1,8 @@
 export function createProfileClient() {
   const observers = new Set()
 
-  async function request(options) {
-    const response = await fetch('/api/profile', options)
+  async function request(path, options) {
+    const response = await fetch(path, options)
     const profile = await response.json().catch(() => null)
     if (!response.ok || !profile) {
       const error = new Error(profile?.error || 'Unable to reach the profile API. Please try again.')
@@ -19,14 +19,24 @@ export function createProfileClient() {
       return () => observers.delete(observer)
     },
     load(signal) {
-      return request({ signal })
+      return request('/api/profile', { signal })
     },
     save(settings) {
-      return request({
+      return request('/api/profile', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(settings),
       })
+    },
+    uploadAvatar(image) {
+      return request('/api/profile/avatar', {
+        method: 'PUT',
+        headers: { 'Content-Type': image.type },
+        body: image,
+      })
+    },
+    removeAvatar() {
+      return request('/api/profile/avatar', { method: 'DELETE' })
     },
   }
 }

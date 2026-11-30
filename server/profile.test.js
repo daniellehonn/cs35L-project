@@ -26,7 +26,13 @@ function createTestRepository() {
     [expiredToken, { userId: 2, email: 'joeb@example.test', expiresAt: yesterday }],
   ])
   const settings = new Map([[2, { ...savedSettings }]])
+  const avatars = new Map()
+  let clock = 1000
   return {
+    async findAvatarVersion(userId) { return avatars.get(userId)?.version ?? null },
+    async findAvatar(userId) { return avatars.get(userId) ?? null },
+    async saveAvatar(userId, avatar) { avatars.set(userId, { ...avatar, version: ++clock }) },
+    async deleteAvatar(userId) { avatars.delete(userId) },
     async findSession(token) { return sessions.get(token) ?? null },
     async findSettings(userId) { return settings.get(userId) ?? null },
     async saveSettings(userId, values) {
@@ -78,13 +84,14 @@ test.describe('GET /api/profile', () => {
       visibility: 'public',
       emailNotifications: false,
       area: '',
+      avatarUrl: null,
     })
   })
 
   test('returns saved profile settings', async ({ request }) => {
     const response = await getProfile(request, returningUserToken)
     expect(response.status()).toBe(200)
-    expect(await response.json()).toEqual({ email: 'joeb@example.test', ...savedSettings })
+    expect(await response.json()).toEqual({ email: 'joeb@example.test', ...savedSettings, avatarUrl: null })
   })
 
   for (const [session, token] of [
@@ -122,7 +129,7 @@ test.describe('PUT /api/profile', () => {
   test('save all settings', async ({ request }) => {
     const response = await saveProfile(request, newUserToken, settings)
     expect(response.status()).toBe(200)
-    const expected = { email: 'josie@example.test', ...settings }
+    const expected = { email: 'josie@example.test', ...settings, avatarUrl: null }
     expect(await response.json()).toEqual(expected)
     expect(await readProfile(request, newUserToken)).toEqual(expected)
   })
@@ -135,7 +142,7 @@ test.describe('PUT /api/profile', () => {
     const edited = { ...settings, bio: 'Looking for denim.', emailNotifications: false }
     const second = await saveProfile(request, newUserToken, edited)
     expect(second.status()).toBe(200)
-    expect(await readProfile(request, newUserToken)).toEqual({ email: 'josie@example.test', ...edited })
+    expect(await readProfile(request, newUserToken)).toEqual({ email: 'josie@example.test', ...edited, avatarUrl: null })
     expect(await readProfile(request, returningUserToken)).toEqual(otherProfile)
   })
 
@@ -185,5 +192,69 @@ test.describe('PUT /api/profile', () => {
         expect(await readProfile(request, token)).toEqual(before)
       }
     }
+  })
+})
+
+test.describe('/api/profile/avatar', () => {
+  const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(32, 1)])
+  const jpeg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(32, 2)])
+  const avatarUrl = () => `${url}/avatar`
+  const withSession = (token, headers = {}) => ({ ...headers, ...(token ? { Cookie: `access_token=${token}` } : {}) })
+  const upload = (request, token, body, contentType) =>
+    request.put(avatarUrl(), { headers: withSession(token, { 'Content-Type': contentType }), data: body })
+
+  test('uploads a picture and returns it', async ({ request }) => {
+    const response = await upload(request, newUserToken, png, 'image/png')
+    expect(response.status()).toBe(200)
+    const profile = await response.json()
+    expect(profile.avatarUrl).toMatch(/^\/api\/profile\/avatar\?v=\d+$/)
+    expect((await getProfile(request, newUserToken).then(r => r.json())).avatarUrl).toBe(profile.avatarUrl)
+
+    const image = await request.get(avatarUrl(), { headers: withSession(newUserToken) })
+    expect(image.status()).toBe(200)
+    expect(image.headers()['content-type']).toBe('image/png')
+    expect(image.headers()['x-content-type-options']).toBe('nosniff')
+    expect(Buffer.compare(await image.body(), png)).toBe(0)
+  })
+
+  test('changes the picture URL when a new picture is uploaded', async ({ request }) => {
+    const first = await upload(request, newUserToken, png, 'image/png').then(r => r.json())
+    const second = await upload(request, newUserToken, jpeg, 'image/jpeg').then(r => r.json())
+    expect(second.avatarUrl).not.toBe(first.avatarUrl)
+  })
+
+  test('removes the picture', async ({ request }) => {
+    await upload(request, newUserToken, png, 'image/png')
+    const response = await request.delete(avatarUrl(), { headers: withSession(newUserToken) })
+    expect(response.status()).toBe(200)
+    expect((await response.json()).avatarUrl).toBeNull()
+    expect((await request.get(avatarUrl(), { headers: withSession(newUserToken) })).status()).toBe(404)
+  })
+
+  test('only accepts PNG, JPEG, or WebP images', async ({ request }) => {
+    const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"></svg>')
+    expect((await upload(request, newUserToken, svg, 'image/svg+xml')).status()).toBe(415)
+    expect((await upload(request, newUserToken, Buffer.from('<html></html>'), 'text/html')).status()).toBe(415)
+  })
+
+  test('rejects files whose contents do not match their type', async ({ request }) => {
+    const response = await upload(request, newUserToken, Buffer.from('<script>alert(1)</script>'), 'image/png')
+    expect(response.status()).toBe(400)
+    expect(await response.json()).toEqual({ error: 'Please choose a PNG, JPEG, or WebP image.' })
+  })
+
+  test('rejects pictures over 1 MB', async ({ request }) => {
+    const large = Buffer.concat([png, Buffer.alloc(1024 * 1024)])
+    expect((await upload(request, newUserToken, large, 'image/png')).status()).toBe(413)
+  })
+
+  test('requires a session', async ({ request }) => {
+    expect((await upload(request, undefined, png, 'image/png')).status()).toBe(401)
+    expect((await request.get(avatarUrl())).status()).toBe(401)
+    expect((await request.delete(avatarUrl())).status()).toBe(401)
+  })
+
+  test('returns 404 when there is no picture', async ({ request }) => {
+    expect((await request.get(avatarUrl(), { headers: withSession(returningUserToken) })).status()).toBe(404)
   })
 })

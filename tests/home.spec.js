@@ -115,6 +115,7 @@ After each slice, explain what changed, what you verified, and anything that sti
 // [GenAI Use] LLM Response Start
 import { expect, test } from '@playwright/test'
 import { createServer } from 'vite'
+import { sampleStores } from './fixtures/stores.js'
 
 const clothingStore = 'Threadline Apparel'
 const accessoriesStore = 'Loop & Latch'
@@ -134,6 +135,7 @@ test.beforeEach(async ({ page }) => {
     contentType: 'image/svg+xml',
     body: '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"/>',
   }))
+  await page.route('**/api/stores', route => route.fulfill({ json: sampleStores }))
   await page.goto(new URL('/', vite.resolvedUrls.local[0]).href)
 })
 
@@ -225,5 +227,68 @@ test('filters results and pins together and clears the preview on an empty searc
     await expect(selectStoreButton(view, accessoriesStore)).toBeVisible()
     await expect(selectStoreButton(view, clothingStore)).toHaveCount(0)
   }
+})
+
+test('shows a store image and falls back to the monogram when an image fails', async ({ page }) => {
+  const withImages = sampleStores.map(store => ({
+    ...store,
+    image: { [clothingStore]: 'https://images.test/threadline.svg', [accessoriesStore]: 'https://images.test/missing.svg' }[store.name] ?? null,
+  }))
+  await page.route('**/api/stores', route => route.fulfill({ json: withImages }))
+  await page.route('https://images.test/**', route => route.request().url().endsWith('threadline.svg')
+    ? route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"/>' })
+    : route.fulfill({ status: 404 }))
+  await page.reload()
+
+  const { results } = storeViews(page)
+  await expect(selectStoreButton(results, clothingStore).locator('img')).toHaveAttribute('src', 'https://images.test/threadline.svg')
+  const accessoriesRow = selectStoreButton(results, accessoriesStore)
+  await expect(accessoriesRow.locator('img')).toHaveCount(0)
+  await expect(accessoriesRow).toContainText('LL')
+})
+
+test('says when the stores cannot be loaded', async ({ page }) => {
+  await page.route('**/api/stores', route => route.fulfill({ status: 500, json: { error: 'Unable to load stores' } }))
+  await page.reload()
+  await expect(page.getByRole('status').filter({ hasText: /couldn.t load stores/i })).toBeVisible()
+})
+
+const crowdedStores = Array.from({ length: 6 }, (_, i) => ({
+  id: 100 + i,
+  name: `Crowded Shop ${i}`,
+  categories: ['Clothing'],
+  neighborhood: 'Downtown',
+  location: `${100 + i} Main Street`,
+  coordinates: [34.0407 + i * 0.0004, -118.2468],
+  hours: null,
+  phone: null,
+  description: null,
+  styles: [],
+  monogram: 'CS',
+  swatch: 'sage',
+  image: null,
+}))
+
+async function showCrowd(page) {
+  await page.route('**/api/stores', route => route.fulfill({ json: [...sampleStores, ...crowdedStores] }))
+  await page.reload()
+  return storeViews(page)
+}
+
+test('groups crowded pins into a cluster that zooms in when clicked', async ({ page }) => {
+  const { map } = await showCrowd(page)
+  const cluster = map.getByRole('button', { name: '6 stores, zoom in' })
+  await expect(cluster).toBeVisible()
+  await expect(selectStoreButton(map, 'Crowded Shop 0')).toHaveCount(0)
+
+  await cluster.click()
+  await expect(selectStoreButton(map, 'Crowded Shop 0')).toBeInViewport()
+})
+
+test('reveals a clustered pin when its store is chosen from the list', async ({ page }) => {
+  const views = await showCrowd(page)
+  await selectStoreButton(views.results, 'Crowded Shop 4').click()
+  await expect(selectStoreButton(views.map, 'Crowded Shop 4')).toBeInViewport()
+  await expectSelectedStore(views, 'Crowded Shop 4')
 })
 // [GenAI Use] LLM Response End

@@ -1,15 +1,10 @@
 /* The starter stylesheet caps #root at 1126px. Let Settings fill its window. */
-#root:has(.profile-page) {
-  width: 100%;
-  border: 0;
-}
-
 .profile-page {
   --ink: #29343e;
   --muted: #647786;
   --line: #dce2e7;
   --indigo: #40497c;
-  min-height: 100vh;
+  min-height: calc(100svh - var(--header-height));
   background: #f5f6f8;
   color: var(--ink);
   color-scheme: light;
@@ -24,28 +19,13 @@
 .profile-page p { color: var(--muted); }
 .profile-page svg { flex-shrink: 0; }
 
-.profile-topbar {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  padding: 20px 2.6%;
-  background: white;
-  border-bottom: 1px solid var(--line);
-}
 
-.brand, .back-link, .settings-layout nav a, .card-heading, .account-row {
+.settings-layout nav a, .card-heading, .account-row {
   display: flex;
   align-items: center;
   gap: 12px;
 }
-.brand { justify-self: start; font-size: 18px; font-weight: 650; letter-spacing: 1.5px; }
-.brand b { color: #59427c; }
-.brand-mark, .avatar, .icon-tile { display: grid; place-items: center; flex-shrink: 0; }
-.brand-mark, .avatar { width: 44px; height: 44px; color: white; }
-.brand-mark { border-radius: 12px; background: var(--indigo); font-size: 26px; }
-.avatar { justify-self: end; border-radius: 50%; background: #57407d; font-weight: 650; }
-.profile-page .back-link { color: #536675; font-weight: 600; }
-.back-link span { font-size: 23px; line-height: 1; }
+.icon-tile { display: grid; place-items: center; flex-shrink: 0; }
 
 .settings-layout {
   display: grid;
@@ -129,11 +109,46 @@
 .settings-actions .save-button { background: var(--indigo); color: white; }
 .settings-actions button:disabled { cursor: default; opacity: 0.65; }
 
+.avatar-editor {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 22px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--line);
+}
+.avatar-large { width: 84px; height: 84px; font-size: 28px; }
+.avatar-editor strong { color: var(--ink); }
+.avatar-editor p { margin: 2px 0 10px; font-size: 13px; }
+.avatar-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.avatar-upload, .avatar-actions button {
+  font-size: 14px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: white;
+  color: var(--ink);
+  font-weight: 650;
+  cursor: pointer;
+}
+.settings-card .avatar-upload { background: var(--indigo); border-color: var(--indigo); color: white; font-size: 14px; }
+.avatar-upload:focus-within { outline: 3px solid #296a99; outline-offset: 2px; }
+.avatar-upload[aria-disabled="true"] { opacity: 0.7; cursor: progress; }
+.avatar-actions button:disabled { opacity: 0.6; cursor: default; }
+.avatar-error { color: #9b2c22 !important; }
+.logout-button {
+  margin-top: 22px;
+  padding: 9px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: white;
+  color: #9b2c22;
+  font-weight: 650;
+  cursor: pointer;
+}
+.logout-button:hover { border-color: #e2b4ae; background: #fdf3f2; }
+
 @media (max-width: 700px) {
-  .profile-topbar { padding: 14px 16px; }
-  .brand { gap: 6px; font-size: 14px; }
-  .brand-mark, .avatar { width: 32px; height: 32px; }
-  .back-link { gap: 4px; font-size: 12px; }
   .settings-layout { grid-template-columns: 1fr; gap: 20px; padding: 20px 14px 0; }
   .settings-layout aside > p { max-width: none; }
   .settings-layout h1 { margin: 6px 0; }
@@ -143,3 +158,7 @@
   .account-fields, .privacy-options { grid-template-columns: 1fr; }
   .settings-actions { bottom: 6px; }
 }
+
+.profile-empty { padding: 54px 3.1%; }
+.profile-empty h1 { margin: 0 0 12px; font-size: 32px; }
+.profile-empty [role="alert"] a { color: var(--indigo); font-weight: 650; text-decoration: underline; }

@@ -41,7 +41,7 @@ How to read it: each circle is an interface, a solid line joins it to the compon
 - Only the Express API Server talks to MySQL.
 - The Vite Dev Server runs only in development.
 - Vite serves the frontend and forwards `/api` requests to Express on port 3001.
-- The store pages (`/stores`, `/stores/:storeId`) use hard-coded data and don't call the API.
+- `/`, `/stores` and `/stores/:storeId` call `GET /api/stores` and `GET /api/stores/:id`, which read the `stores` table. See [Store data](#store-data).
 
 ### 2. Sequence diagram (behavioral view): save profile settings
 
@@ -153,6 +153,23 @@ mysql -u root -p < server/db-user.sql
 ```
 
 Edit the `change-me` password in `server/db-user.sql` before running it. Then copy `.env.example` to `.env.local` and set `MYSQL_PASSWORD` to that password.
+
+## Store data
+
+Stores come from the [Geoapify](https://www.geoapify.com/) Places and Place Details APIs (OpenStreetMap data) and are saved in the `stores` table. The app only reads from MySQL. It never calls Geoapify at run time.
+
+Set `GEOAPIFY_API_KEY` in `.env.local`, then download the stores:
+
+```bash
+npm run import:stores
+```
+
+- The region and categories are `LA_REGION` (the LA basin, Santa Monica to Pasadena, the Valley to Long Beach) and `STORE_CATEGORIES` in `server/importStores.js`.
+- Geoapify returns at most 500 places per search, so any search that hits 500 is split into four smaller areas and run again.
+- Every store gets a Place Details call (4 at a time, retrying when rate-limited). A full import is about 1,600 stores, uses about 1,700 Geoapify credits (the free plan allows 3,000 a day) and takes several minutes.
+- Each run updates existing stores in place (keeping their ids), adds new ones and removes ones Geoapify no longer returns, all in one transaction.
+- If Geoapify returns no stores, the import stops and the existing stores are kept.
+- `GET /api/stores` and `GET /api/stores/:id` serve the saved stores.
 
 ## Security
 

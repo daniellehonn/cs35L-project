@@ -44,64 +44,19 @@
 // [GenAI Use] Prompt ID: "TM-HOME-GREEN-001"
 // [GenAI Use] Prompt: "Build the homepage and keep list selection, map pins, and preview in sync."
 // [GenAI Use] LLM Response Start
-import { useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { sampleStores } from '../api/stores.js'
 import StoreMap from '../components/StoreMap.jsx'
+import StoreSwatch from '../components/StoreSwatch.jsx'
+import { ALL_STORES, categoryOptions, filterStores } from '../stores/storeFilters.js'
+import { useFashionStores } from '../stores/useFashionStores.js'
 import './Home.css'
-
-const departments = ['Clothing', 'Accessories']
-const catalog = sampleStores.filter(store => store.categories.some(tag => departments.includes(tag)))
-const categories = [...new Set([...departments, ...catalog.flatMap(store => store.categories)])]
-const allStores = 'All stores'
 
 // [GenAI Use] Prompt ID: "TM-HOME-REFACTOR-001"
 // [GenAI Use] Prompt: "Extract the homepage catalog matching rules."
 // [GenAI Use] LLM Response Start
-function filterCatalog(query, category) {
-  const searchText = query.trim().toLowerCase()
-  return catalog.filter(store => {
-    if (category !== allStores && !store.categories.includes(category)) {
-      return false
-    }
-    const searchFields = [store.name, store.neighborhood, ...store.categories, ...store.styles]
-    return searchFields.some(field => field.toLowerCase().includes(searchText))
-  })
-}
+const allStores = ALL_STORES
 // [GenAI Use] LLM Response End
-
-function ExploreHeader() {
-  const [open, setOpen] = useState(false)
-  const menuButton = useRef(null)
-  function closeOnEscape(event) {
-    if (event.key === 'Escape' && open) {
-      setOpen(false)
-      menuButton.current.focus()
-    }
-  }
-
-  return (
-    <header className="explore-header" onKeyDown={closeOnEscape}>
-      <Link className="explore-brand" to="/" aria-label="ThreadMap home">
-        <span className="explore-brand-mark" aria-hidden="true">✧</span>
-        <span>THREAD<b>MAP</b></span>
-      </Link>
-      <button type="button" ref={menuButton} className="explore-menu-button"
-        aria-expanded={open} aria-controls="explore-nav" onClick={() => setOpen(!open)}>Menu</button>
-      <nav id="explore-nav" aria-label="Main navigation" data-open={open}
-        onClick={() => setOpen(false)}>
-        <Link to="/" aria-current="page">Explore</Link>
-        <Link to="/stores">Directory</Link>
-        <Link to="/profile">Profile</Link>
-        <Link className="explore-account" to="/signup">Sign up / Log in</Link>
-      </nav>
-    </header>
-  )
-}
-
-function StoreSwatch({ store }) {
-  return <span className={`shop-swatch swatch-${store.swatch}`} aria-hidden="true">{store.monogram}</span>
-}
 
 function StorePreview({ store, inline = false }) {
   return (
@@ -110,9 +65,9 @@ function StorePreview({ store, inline = false }) {
       <div className="shop-preview-copy">
         {!inline && <p className="explore-eyebrow">{store.neighborhood}</p>}
         <h2>{store.name}</h2>
-        <p className="shop-description">{store.description}</p>
+        {store.description && <p className="shop-description">{store.description}</p>}
         <div className="shop-preview-actions">
-          <span><strong>Hours</strong> {store.hours}</span>
+          <span><strong>Hours</strong> {store.hours ?? 'Not listed'}</span>
           <Link to={`/stores/${store.id}`}>View store <span aria-hidden="true">→</span></Link>
         </div>
       </div>
@@ -123,46 +78,49 @@ function StorePreview({ store, inline = false }) {
 export default function Home() {
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState(allStores)
-  const [selectedId, setSelectedId] = useState(catalog[0]?.id)
+  const { stores: catalog, error: loadError } = useFashionStores()
+  const [selectedId, setSelectedId] = useState()
   const [mobileView, setMobileView] = useState('list')
+  const categories = useMemo(() => categoryOptions(catalog ?? []), [catalog])
   // [GenAI Use] Prompt ID: "TM-HOME-REFACTOR-001"
   // [GenAI Use] Prompt: "Use the extracted catalog filter for the shared homepage results."
   // [GenAI Use] LLM Response Start
-  const matches = useMemo(() => filterCatalog(query, category), [query, category])
+  const matches = useMemo(() => filterStores(catalog ?? [], query, category), [catalog, query, category])
   // [GenAI Use] LLM Response End
   const selected = matches.find(store => store.id === selectedId) ?? matches[0]
 
   return (
     <div className="explore-page">
-      <ExploreHeader />
       <main className="explore-layout" data-view={mobileView}>
         <div className="explore-browse">
           <header className="explore-intro">
-            <p className="explore-eyebrow">Demo catalog</p>
+            <p className="explore-eyebrow">Local shops</p>
             <h1>Find your next favorite fit.</h1>
             <p>Explore clothing and accessories by style or neighborhood.</p>
           </header>
           <label className="explore-search">
             <span className="explore-search-icon" aria-hidden="true" />
-            <span className="explore-sr-only">Search stores or styles</span>
+            <span className="sr-only">Search stores or styles</span>
             <input type="search" placeholder="Search stores or styles" value={query}
               onChange={event => setQuery(event.target.value)} />
           </label>
           <div className="explore-filters" role="group" aria-label="Store categories">
-            {[allStores, ...categories].map(tag => (
+            {categories.map(tag => (
               <button type="button" key={tag} aria-pressed={tag === category}
                 onClick={() => setCategory(tag)}>{tag}</button>
             ))}
           </div>
           <div className="explore-results-bar">
-            <p role="status">{matches.length === 0 ? 'No matching stores'
+            <p role="status">{loadError ? `Couldn't load stores: ${loadError}`
+              : !catalog ? 'Loading stores…'
+              : matches.length === 0 ? 'No matching stores'
               : `${matches.length} ${matches.length === 1 ? 'store' : 'stores'}`}</p>
             <div className="explore-view-switch" role="group" aria-label="Explore view">
               <button type="button" aria-pressed={mobileView === 'list'} onClick={() => setMobileView('list')}>List</button>
               <button type="button" aria-pressed={mobileView === 'map'} onClick={() => setMobileView('map')}>Map</button>
             </div>
           </div>
-          {matches.length === 0 && (
+          {catalog && matches.length === 0 && (
             <button type="button" className="explore-reset" onClick={() => { setQuery(''); setCategory(allStores) }}>
               Clear search and filters
             </button>
