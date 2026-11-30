@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import StoreDirectory from './StoreDirectory.jsx'
+import { sampleStores } from '../api/stores.js'
 
 function renderPage() {
   render(
@@ -21,7 +22,7 @@ describe('StoreDirectory', () => {
     renderPage()
     expect(await screen.findByRole('link', { name: 'Bruin Books' })).toBeInTheDocument()
     const storeLinks = screen.getAllByRole('link')
-    expect(storeLinks).toHaveLength(6)
+    expect(storeLinks).toHaveLength(sampleStores.length)
     expect(storeLinks[0]).toHaveAttribute('href', '/stores/1')
   })
 })
