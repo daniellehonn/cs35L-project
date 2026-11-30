@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { useProfileSettings } from '../hooks/useProfileSettings.js'
 import './UserProfile.css'
 
 // These are SVG Icons using path commands
@@ -34,7 +35,30 @@ function SettingsSection({ id, title, description, children }) {
   )
 }
 
+function ProfileError({ error }) {
+  return (
+    <p role="alert">
+      {error.message}
+      {error.status === 401 && <> <Link to="/signup">Sign up or log in</Link></>}
+    </p>
+  )
+}
+
 export default function UserProfile() {
+  const { profile, draft, error, saving, saved, editField, cancelChanges, saveChanges } =
+    useProfileSettings()
+
+  if (!profile) {
+    return (
+      <main className="profile-page">
+        <h1>Settings</h1>
+        {error ? <ProfileError error={error} /> : <p role="status">Loading settings…</p>}
+      </main>
+    )
+  }
+
+  const accountName = profile.displayName.trim() || profile.username || profile.email
+  const initials = accountName.split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase()
   return (
     <div className="profile-page">
       <header className="profile-topbar">
@@ -43,7 +67,7 @@ export default function UserProfile() {
           <span>THREAD<b>MAP</b></span>
         </Link>
         <Link className="back-link" to="/"><span aria-hidden="true">‹</span> Back to home</Link>
-        <span className="avatar" aria-label="Avery Rose">AR</span>
+        <span className="avatar" aria-label={accountName}>{initials}</span>
       </header>
 
       <main className="settings-layout">
@@ -59,23 +83,23 @@ export default function UserProfile() {
           </nav>
         </aside>
 
-        <form className="settings-form">
+        <form className="settings-form" onSubmit={saveChanges} aria-busy={saving}>
           <SettingsSection id="profile" title="Account info" description="Your public identity on ThreadMap.">
             <div className="account-fields">
               <label>Display name
-                <input name="displayName" defaultValue="Avery Rose" />
+                <input name="displayName" value={draft.displayName} onChange={editField} disabled={saving} />
               </label>
               <label>Username
                 <span className="username-field">
                   <span aria-hidden="true">@</span>
-                  <input name="username" defaultValue="averyrose" />
+                  <input name="username" value={draft.username} onChange={editField} disabled={saving} required />
                 </span>
               </label>
               <label className="full-width">Email address
-                <input name="email" type="email" placeholder="you@example.com" />
+                <input name="email" type="email" value={profile.email} readOnly />
               </label>
               <label className="full-width">Public bio
-                <textarea name="bio" rows="3" defaultValue="Relaxed vintage layers, easy everyday basics, and pieces with a little UCLA spirit." />
+                <textarea name="bio" rows="3" value={draft.bio} onChange={editField} disabled={saving} />
               </label>
             </div>
 
@@ -93,22 +117,26 @@ export default function UserProfile() {
 
           <SettingsSection id="privacy" title="Privacy" description="Choose who can see your activity and lists.">
             <div className="privacy-options" role="radiogroup" aria-label="Activity and list visibility">
-              <label><input type="radio" name="visibility" value="public" defaultChecked /> Public</label>
-              <label><input type="radio" name="visibility" value="friends" /> Friends only</label>
+              <label><input type="radio" name="visibility" value="public" checked={draft.visibility === 'public'} onChange={editField} disabled={saving} /> Public</label>
+              <label><input type="radio" name="visibility" value="friends" checked={draft.visibility === 'friends'} onChange={editField} disabled={saving} /> Friends only</label>
             </div>
           </SettingsSection>
 
           <SettingsSection id="notifications" title="Notifications">
-            <label><input type="checkbox" name="emailNotifications" /> Email notifications</label>
+            <label><input type="checkbox" name="emailNotifications" checked={draft.emailNotifications} onChange={editField} disabled={saving} /> Email notifications</label>
           </SettingsSection>
 
           <SettingsSection id="preferences" title="Preferences">
-            <label>Preferred area <input name="area" placeholder="e.g. Westwood" /></label>
+            <label>Preferred area <input name="area" placeholder="e.g. Westwood" value={draft.area} onChange={editField} disabled={saving} /></label>
           </SettingsSection>
 
           <footer className="settings-actions">
-            <button type="reset">Cancel</button>
-            <button type="button" className="save-button" disabled>Save changes</button>
+            {error && <ProfileError error={error} />}
+            {saved && <p role="status">Settings saved.</p>}
+            <button type="button" onClick={cancelChanges} disabled={saving}>Cancel</button>
+            <button type="submit" className="save-button" disabled={saving}>
+              {saving ? 'Saving…' : 'Save changes'}
+            </button>
           </footer>
         </form>
       </main>

@@ -9,7 +9,9 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "vitest",
+    "test": "playwright test --grep-invert @mysql",
+    "test:mysql": "playwright test --grep @mysql",
+    "test:unit": "vitest",
     "test:run": "vitest run"
   },
   "dependencies": {
@@ -22,6 +24,7 @@
   "devDependencies": {
     "@babel/core": "^7.29.7",
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.0",
     "@rolldown/plugin-babel": "^0.2.4",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
