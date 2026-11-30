@@ -11,6 +11,6 @@ describe ('filterStoresByCategory', () => {
     it('returns only stores with the selected category', () => {
         expect(filterStoresByCategory(stores, 'Basics')).toEqual([stores[0], stores[2]])
         expect(filterStoresByCategory(stores, 'Vintage')).toEqual([stores[1]])
-         expect(filterStoresByCategory(stores, 'Acubi')).toEqual([])
+        expect(filterStoresByCategory(stores, 'Acubi')).toEqual([])
     })
 })
