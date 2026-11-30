@@ -1,6 +1,18 @@
+// [GenAI Use] Documentation -------
+// [GenAI Use] Prompt ID: "TM-HOME-GREEN-001"
+// [GenAI Use] Prompt: "Next" continues the Red prompt (TM-HOME-RED-001) in tests/home.spec.js. All TM-HOME prompt IDs are interconnected from that first big prompt in the session.
+// [GenAI Use] Model & effort: "GPT-6.2 Astra (Codex). Reasoning effort: Max"
+// [GenAI Use] Context: "The original directory, its StoreCard, and the shared sample catalog."
+// [GenAI Use] Changes made/location: "The directory now imports the same records as the homepage and detail route."
+// [GenAI Use] Reflection: LLM is updating imports. Read the other files for more on my reflection for these changes.
+// [GenAI Use] Documentation -------
 import { useEffect, useState } from 'react'
 import StoreCard from '../components/StoreCard.jsx'
+// [GenAI Use] Prompt ID: "TM-HOME-GREEN-001"
+// [GenAI Use] Prompt: "Read the shared catalog in the store directory."
+// [GenAI Use] LLM Response Start
 import { getStores } from '../api/stores.js'
+// [GenAI Use] LLM Response End
 
 function StoreDirectory() {
   const [stores, setStores] = useState(null)
