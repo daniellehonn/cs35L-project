@@ -1,4 +1,29 @@
 // [GenAI Use] Documentation -------
+// [GenAI Use] Prompt ID: "TM-HOME-REFACTOR-001"
+// [GenAI Use] Prompt: "next slice refactor go" Continues the homepage Red prompt & Green slice
+// [GenAI Use] Model & effort: "GPT-6.2 (Codex). Reasoning effort: Max"
+// [GenAI Use] Context: "Continues the homepage Red prompt (TM-HOME-RED-001 in tests/home.spec.js) and Green slice (TM-HOME-GREEN-001). Reviewed src/pages/Home.jsx, src/api/stores.js, and src/components/StoreMap.jsx."
+// [GenAI Use] Changes made/location: "Moved the category and text matching rules into filterCatalog and called it from Home's memoized results."
+// [GenAI Use] Reflection: I took a quick look at the Git changes & just read the code written. The prompt ran fast &
+//                         the changes are very short, as expected.
+//
+//                         The primary change is a simple quality-of-life function called filterCatalog, which changes
+//                         the long memo line into a short call to a function. The function itself has essentially no new
+//                         code and is essentially just a copy-paste of the earlier memo line. Overall, this is acceptable
+//                         for a refactor slice.
+//
+//                         One small difference is that it skips stores outside the selected category before collecting
+//                         their search fields. All 17 tests still passed on the Refactor rerun with three workers,
+//                         including the three homepage tests.
+//
+//                         Right now the function reads the homepage's clothing and accessories catalog directly.
+//                         There's a possible opportunity to reuse this on the directory page, albeit as I am writing
+//                         this, Cherry is actually working on her own filter for the directory. And even though I
+//                         told her to look at my branch, it currently doesn't have the quality-of-life function that
+//                         would make it clear what code is reusable, so I'm gonna push this as fast as I can LOL.
+// [GenAI Use] Documentation -------
+
+// [GenAI Use] Documentation -------
 // [GenAI Use] Prompt ID: "TM-HOME-GREEN-001"
 // [GenAI Use] Prompt: "Next" continues the Red prompt (TM-HOME-RED-001) in tests/home.spec.js. All TM-HOME prompt IDs are interconnected from that first big prompt in the session.
 // [GenAI Use] Model & effort: "GPT-6.2 Astra (Codex). Reasoning effort: Max"
@@ -29,6 +54,21 @@ const departments = ['Clothing', 'Accessories']
 const catalog = sampleStores.filter(store => store.categories.some(tag => departments.includes(tag)))
 const categories = [...new Set([...departments, ...catalog.flatMap(store => store.categories)])]
 const allStores = 'All stores'
+
+// [GenAI Use] Prompt ID: "TM-HOME-REFACTOR-001"
+// [GenAI Use] Prompt: "Extract the homepage catalog matching rules."
+// [GenAI Use] LLM Response Start
+function filterCatalog(query, category) {
+  const searchText = query.trim().toLowerCase()
+  return catalog.filter(store => {
+    if (category !== allStores && !store.categories.includes(category)) {
+      return false
+    }
+    const searchFields = [store.name, store.neighborhood, ...store.categories, ...store.styles]
+    return searchFields.some(field => field.toLowerCase().includes(searchText))
+  })
+}
+// [GenAI Use] LLM Response End
 
 function ExploreHeader() {
   const [open, setOpen] = useState(false)
@@ -85,14 +125,11 @@ export default function Home() {
   const [category, setCategory] = useState(allStores)
   const [selectedId, setSelectedId] = useState(catalog[0]?.id)
   const [mobileView, setMobileView] = useState('list')
-  const matches = useMemo(() => {
-    const text = query.trim().toLowerCase()
-    return catalog.filter(store => {
-      const inCategory = category === allStores || store.categories.includes(category)
-      const terms = [store.name, store.neighborhood, ...store.categories, ...store.styles]
-      return inCategory && terms.some(term => term.toLowerCase().includes(text))
-    })
-  }, [query, category])
+  // [GenAI Use] Prompt ID: "TM-HOME-REFACTOR-001"
+  // [GenAI Use] Prompt: "Use the extracted catalog filter for the shared homepage results."
+  // [GenAI Use] LLM Response Start
+  const matches = useMemo(() => filterCatalog(query, category), [query, category])
+  // [GenAI Use] LLM Response End
   const selected = matches.find(store => store.id === selectedId) ?? matches[0]
 
   return (

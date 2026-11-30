@@ -2,7 +2,7 @@
 [GenAI Use] Documentation -------
 [GenAI Use] Prompt ID: "TM-HOME-GREEN-001"
 [GenAI Use] Prompt: "Next" continues the Red prompt (TM-HOME-RED-001) in tests/home.spec.js. All TM-HOME prompt IDs are interconnected from that first big prompt in the session.
-[GenAI Use] Model & effort: "GPT-6.2 Astra (Codex). Reasoning effort: Unavailable."
+[GenAI Use] Model & effort: "GPT-6.2 Astra (Codex). Reasoning effort: Max"
 [GenAI Use] Context: "Figma Mockups/homepage-mockup.png, src/index.css, src/pages/UserProfile.css, Home.jsx, StoreMap.jsx, and the Leaflet stylesheet."
 [GenAI Use] Changes made/location: "Added the homepage layout, store swatches, navigation, selection and focus styles, map controls, and responsive List/Map views."
 [GenAI Use] Reflection: I feel like the professor said something in his lecture about not spending too much time on the CSS

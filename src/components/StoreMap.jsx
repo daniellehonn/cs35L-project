@@ -1,7 +1,7 @@
 // [GenAI Use] Documentation -------
 // [GenAI Use] Prompt ID: "TM-HOME-GREEN-001"
 // [GenAI Use] Prompt: "Next" continues the Red prompt (TM-HOME-RED-001) in tests/home.spec.js. All TM-HOME prompt IDs are interconnected from that first big prompt in the session.
-// [GenAI Use] Model & effort: "GPT-6.2 Astra (Codex). Reasoning effort: Unavailable."
+// [GenAI Use] Model & effort: "GPT-6.2 Astra (Codex). Reasoning effort: Max"
 // [GenAI Use] Context: "tests/home.spec.js, src/pages/Home.jsx, and the Leaflet 1.9.4 API reference (https://leafletjs.com/reference-1.9.4.html)."
 // [GenAI Use] Changes made/location: "StoreMap fits demo coordinates, exposes keyboard-operable markers and zoom, and handles tile failures. package.json and package-lock.json pin leaflet 1.9.4 (BSD-2-Clause)."
 // [GenAI Use] Reflection: This is the major file for our Green changes. While the rest of these files are primarily front-end
