@@ -1,10 +1,14 @@
 // [GenAI Use] Documentation -------
 // [GenAI Use] Prompt ID: "TM-HOME-GREEN-001"
-// [GenAI Use] Prompt: "Next"
+// [GenAI Use] Prompt: "Next" continues the Red prompt (TM-HOME-RED-001) in tests/home.spec.js. All TM-HOME prompt IDs are interconnected from that first big prompt in the session.
 // [GenAI Use] Model & effort: "GPT-6.2 Astra (Codex) Reasoning effort: Max"
 // [GenAI Use] Context: "src/pages/StoreDirectory.jsx at 289f932, tests/home.spec.js, and the approved fictional clothing and accessories catalog."
 // [GenAI Use] Changes made/location: "Moved the six directory samples into this shared module. Added demo coordinates and style information for Explore, plus three fictional records."
-// [GenAI Use] Reflection: Waiting for Reflection
+// [GenAI Use] Reflection: In this file, the agent added code for the location via latitude and longitude as well as style
+//                         information, and some additional fictional stores. These were additional areas, specifically Echo
+//                         Park and Silver Lake (interesting, but sure, I guess). The directory still works as intended. This
+//                         was essentially adding a parameter for the location needed to place our placeholder stores into the
+//                         map.
 // [GenAI Use] Documentation -------
 
 // [GenAI Use] Prompt ID: "TM-HOME-GREEN-001"

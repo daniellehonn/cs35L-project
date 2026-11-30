@@ -1,11 +1,18 @@
 /*
 [GenAI Use] Documentation -------
 [GenAI Use] Prompt ID: "TM-HOME-GREEN-001"
-[GenAI Use] Prompt: "Next"
+[GenAI Use] Prompt: "Next" continues the Red prompt (TM-HOME-RED-001) in tests/home.spec.js. All TM-HOME prompt IDs are interconnected from that first big prompt in the session.
 [GenAI Use] Model & effort: "GPT-6.2 Astra (Codex). Reasoning effort: Unavailable."
 [GenAI Use] Context: "Figma Mockups/homepage-mockup.png, src/index.css, src/pages/UserProfile.css, Home.jsx, StoreMap.jsx, and the Leaflet stylesheet."
 [GenAI Use] Changes made/location: "Added the homepage layout, store swatches, navigation, selection and focus styles, map controls, and responsive List/Map views."
-[GenAI Use] Reflection: Waiting for Reflection
+[GenAI Use] Reflection: I feel like the professor said something in his lecture about not spending too much time on the CSS
+                        LOL? For that reason, I say this is an amazing reason to use a coding agent to make our application
+                        look polished. Professor, if you're reading this, yes, I agree spending time on CSS is bad.
+
+                        From my quick glance at the code, other than it being just CSS, it is beautifully organized CSS.
+                        Component by component, section by section, really easy to read. Albeit overkill if this was written
+                        by hand rather than by an agent. I'm not a graphic designer, but I'm sure a graphic designer would
+                        have something to say about this.
 [GenAI Use] Documentation -------
 */
 

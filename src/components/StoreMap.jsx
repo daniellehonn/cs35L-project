@@ -1,10 +1,33 @@
 // [GenAI Use] Documentation -------
 // [GenAI Use] Prompt ID: "TM-HOME-GREEN-001"
-// [GenAI Use] Prompt: "Next"
+// [GenAI Use] Prompt: "Next" continues the Red prompt (TM-HOME-RED-001) in tests/home.spec.js. All TM-HOME prompt IDs are interconnected from that first big prompt in the session.
 // [GenAI Use] Model & effort: "GPT-6.2 Astra (Codex). Reasoning effort: Unavailable."
 // [GenAI Use] Context: "tests/home.spec.js, src/pages/Home.jsx, and the Leaflet 1.9.4 API reference (https://leafletjs.com/reference-1.9.4.html)."
 // [GenAI Use] Changes made/location: "StoreMap fits demo coordinates, exposes keyboard-operable markers and zoom, and handles tile failures. package.json and package-lock.json pin leaflet 1.9.4 (BSD-2-Clause)."
-// [GenAI Use] Reflection: Waiting for Reflection
+// [GenAI Use] Reflection: This is the major file for our Green changes. While the rest of these files are primarily front-end
+//                         aesthetic changes, this is the big-ticket item in the Green slice of our TDG dev cycle. As such,
+//                         this is really cool to see what a modern high-powered max agent can do.
+//
+//                         Before any implementation, the agent and I discussed what my priorities were. Ultimately, Leaflet &
+//                         OpenStreetMap would work as a map & location service for now, as while other alternatives offered
+//                         places data (i.e., Geoapify), our current plan, to my knowledge, is just focusing on the UCLA area
+//                         for the demo. I plan on including a request area button that will be an email form or something of
+//                         the like. However, I have no plans to actually implement an extended search area.
+//
+//                         The agent, as cited in its context, read up on Leaflet's documentation, which I personally also
+//                         reviewed to check its usage against the actual documented usage and implementation to see how it
+//                         followed it.
+//
+//                         The fitPins comment was clear and factually matches the if statement.
+//
+//                         The majority of the code is fairly simple in reality, with most lines contributing to the heavy
+//                         animations needed for a fully functional and vibrant map needed in an app such as ours.
+//
+//                         mapRef.current = map saves the Leaflet map for later effects. However, I do find L.tileLayer(...)
+//                         to be genius. It uses the zoom level and tile coordinates to request PNGs from OpenStreetMap.
+//                         In my own opinion, this is where the magic of this file happens.
+//
+//                         All 17 tests passed with three workers, including the three homepage tests.
 // [GenAI Use] Documentation -------
 
 // [GenAI Use] Prompt ID: "TM-HOME-GREEN-001"

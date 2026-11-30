@@ -1,10 +1,19 @@
 // [GenAI Use] Documentation -------
 // [GenAI Use] Prompt ID: "TM-HOME-GREEN-001"
-// [GenAI Use] Prompt: "Next"
-// [GenAI Use] Model & effort: "GPT-6.2 Astra (Codex). Reasoning effort: Unavailable."
+// [GenAI Use] Prompt: "Next" continues the Red prompt (TM-HOME-RED-001) in tests/home.spec.js. All TM-HOME prompt IDs are interconnected from that first big prompt in the session.
+// [GenAI Use] Model & effort: "GPT-6.2 Astra (Codex). Reasoning effort: Max"
 // [GenAI Use] Context: "tests/home.spec.js (homepage brief and accepted Red tests), Figma Mockups/homepage-mockup.png, src/pages/UserProfile.jsx and UserProfile.css, and the shared demo catalog."
 // [GenAI Use] Changes made/location: "Home now renders navigation, search and filters, store selection, map, preview, detail links, and a small-screen List/Map switch."
-// [GenAI Use] Reflection: Waiting for Reflection
+// [GenAI Use] Reflection: The agent added searching functionality (searching the JavaScript array as we will do the SQL
+//                         database later). A small design decision made by it was offering a reset if searching returned
+//                         nothing. One I would've personally made. Ultimately, this file acts as a “bring it all together,”
+//                         with most of the work coming from the ones in the API and the StoreMap.jsx component. The
+//                         integration and functionality of the aforementioned component are very simple and usable.
+//
+//                         One small note is also the purely custom frontend components. Something I found personally
+//                         interesting. However, this is ultimately an advantage of using coding agents, as the agent's custom
+//                         components match our original Figma mockup in a way that editing open-source components would
+//                         simply not be able to replicate without a major refactor.
 // [GenAI Use] Documentation -------
 
 // [GenAI Use] Prompt ID: "TM-HOME-GREEN-001"
