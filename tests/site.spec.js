@@ -16,7 +16,10 @@ const profile = {
 let vite
 
 test.beforeAll(async () => {
-  vite = await createServer({ server: { host: '127.0.0.1', port: 0 } })
+  vite = await createServer({
+    cacheDir: 'node_modules/.vite-playwright-site',
+    server: { host: '127.0.0.1', port: 0 },
+  })
   await vite.listen()
 })
 
