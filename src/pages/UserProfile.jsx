@@ -1,4 +1,7 @@
-import { Link } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { useAuth } from '../auth/authContext.js'
+import Avatar from '../components/Avatar.jsx'
 import { useProfileSettings } from '../hooks/useProfileSettings.js'
 import './UserProfile.css'
 
@@ -45,30 +48,33 @@ function ProfileError({ error }) {
 }
 
 export default function UserProfile() {
-  const { profile, draft, error, saving, saved, editField, cancelChanges, saveChanges } =
-    useProfileSettings()
+  const {
+    profile, draft, error, saving, saved, editField, cancelChanges, saveChanges,
+    avatarBusy, avatarError, uploadAvatar, removeAvatar,
+  } = useProfileSettings()
+  const { logOut, updateUser } = useAuth()
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    if (profile) updateUser(profile)
+  }, [profile, updateUser])
+
+  async function handleLogOut() {
+    await logOut()
+    navigate('/')
+  }
 
   if (!profile) {
     return (
-      <main className="profile-page">
+      <main className="profile-page profile-empty">
         <h1>Settings</h1>
         {error ? <ProfileError error={error} /> : <p role="status">Loading settings…</p>}
       </main>
     )
   }
 
-  const accountName = profile.displayName.trim() || profile.username || profile.email
-  const initials = accountName.split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase()
   return (
     <div className="profile-page">
-      <header className="profile-topbar">
-        <Link className="brand" to="/">
-          <span className="brand-mark" aria-hidden="true">✧</span>
-          <span>THREAD<b>MAP</b></span>
-        </Link>
-        <Link className="back-link" to="/"><span aria-hidden="true">‹</span> Back to home</Link>
-        <span className="avatar" aria-label={accountName}>{initials}</span>
-      </header>
 
       <main className="settings-layout">
         <aside>
@@ -81,10 +87,29 @@ export default function UserProfile() {
             <a href="#notifications"><Icon name="notifications" /> Notifications</a>
             <a href="#preferences"><Icon name="preferences" /> Preferences</a>
           </nav>
+          <button type="button" className="logout-button" onClick={handleLogOut}>Log out</button>
         </aside>
 
         <form className="settings-form" onSubmit={saveChanges} aria-busy={saving}>
           <SettingsSection id="profile" title="Account info" description="Your public identity on ThreadMap.">
+            <section className="avatar-editor" aria-label="Profile picture">
+              <Avatar user={profile} className="avatar-large" />
+              <div>
+                <strong>Profile picture</strong>
+                <p>PNG, JPEG, or WebP. It will be cropped to a square.</p>
+                <div className="avatar-actions">
+                  <label className="avatar-upload" aria-disabled={avatarBusy}>
+                    {avatarBusy ? 'Uploading…' : 'Upload photo'}
+                    <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only"
+                      aria-label="Upload photo" onChange={uploadAvatar} disabled={avatarBusy} />
+                  </label>
+                  {profile.avatarUrl && (
+                    <button type="button" onClick={removeAvatar} disabled={avatarBusy}>Remove</button>
+                  )}
+                </div>
+                {avatarError && <p className="avatar-error" role="alert">{avatarError}</p>}
+              </div>
+            </section>
             <div className="account-fields">
               <label>Display name
                 <input name="displayName" value={draft.displayName} onChange={editField} disabled={saving} />

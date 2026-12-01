@@ -53,4 +53,33 @@ export const mysqlProfileRepository = {
       connection.release()
     }
   },
+
+  async findAvatarVersion(userId) {
+    const [rows] = await pool.execute(
+      'SELECT FLOOR(UNIX_TIMESTAMP(updated_at) * 1000) AS version FROM user_avatars WHERE user_id = ?',
+      [userId],
+    )
+    return rows[0] ? Number(rows[0].version) : null
+  },
+
+  async findAvatar(userId) {
+    const [rows] = await pool.execute(
+      'SELECT content_type AS contentType, image FROM user_avatars WHERE user_id = ?',
+      [userId],
+    )
+    return rows[0] ?? null
+  },
+
+  async saveAvatar(userId, { contentType, image }) {
+    await pool.execute(
+      `INSERT INTO user_avatars (user_id, content_type, image) VALUES (?, ?, ?) AS incoming
+       ON DUPLICATE KEY UPDATE content_type = incoming.content_type, image = incoming.image,
+         updated_at = CURRENT_TIMESTAMP(3)`,
+      [userId, contentType, image],
+    )
+  },
+
+  async deleteAvatar(userId) {
+    await pool.execute('DELETE FROM user_avatars WHERE user_id = ?', [userId])
+  },
 }

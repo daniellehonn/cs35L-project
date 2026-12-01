@@ -4,8 +4,11 @@ import { promisify } from 'node:util'
 import { pool } from './db.js'
 import { mysqlProfileRepository } from './profileDb.js'
 import { createProfileRouter } from './profileRoutes.js'
-import { readSessionToken } from './session.js'
+import { parseAccountDetails } from './profileSettings.js'
 import { createRatingsRouter } from './ratingsRoutes.js'
+import { readSessionToken } from './session.js'
+import { mysqlStoreRepository } from './storeDb.js'
+import { createStoreRouter } from './storeRoutes.js'
 
 const scryptAsync = promisify(scrypt)
 const SESSION_DAYS = 7
@@ -28,17 +31,21 @@ const verifyPassword = async (password, stored) => {
   return timingSafeEqual(candidate, Buffer.from(hash, 'hex'))
 }
 
-const startSession = async (res, user) => {
+const createSession = async (db, userId) => {
   const token = randomBytes(32).toString('hex')
-  await pool.execute(
+  await db.execute(
     'INSERT INTO sessions (token, user_id, expires_at) VALUES (?, ?, NOW() + INTERVAL ? DAY)',
-    [token, user.id, SESSION_DAYS],
+    [token, userId, SESSION_DAYS],
   )
+  return token
+}
+
+const sendSession = (res, token, email) => {
   res.cookie('access_token', token, {
     ...COOKIE_OPTIONS,
     maxAge: SESSION_DAYS * 24 * 60 * 60 * 1000,
   })
-  res.json({ email: user.email })
+  res.json({ email })
 }
 
 const readCredentials = (req, res) => {
@@ -54,7 +61,10 @@ const readCredentials = (req, res) => {
   return { email: email.trim().toLowerCase(), password }
 }
 
-export function createApp({ profileRepository = mysqlProfileRepository } = {}) {
+export function createApp({
+  profileRepository = mysqlProfileRepository,
+  storeRepository = mysqlStoreRepository,
+} = {}) {
   const app = express()
   app.disable('x-powered-by')
   app.use(express.json())
@@ -62,18 +72,36 @@ export function createApp({ profileRepository = mysqlProfileRepository } = {}) {
   app.post('/api/signup', async (req, res) => {
     const creds = readCredentials(req, res)
     if (!creds) return
+    const { details, error } = parseAccountDetails(req.body)
+    if (error) return res.status(400).json({ error })
+
+    let connection
     try {
-      const [result] = await pool.execute(
+      const passwordHash = await hashPassword(creds.password)
+      connection = await pool.getConnection()
+      // ACID: the account, its profile, and its first session are created together or not at all.
+      await connection.beginTransaction()
+      const [result] = await connection.execute(
         'INSERT INTO users (email, password_hash) VALUES (?, ?)',
-        [creds.email, await hashPassword(creds.password)],
+        [creds.email, passwordHash],
       )
-      await startSession(res, { id: result.insertId, email: creds.email })
+      await connection.execute(
+        'INSERT INTO user_profiles (user_id, display_name, username) VALUES (?, ?, ?)',
+        [result.insertId, details.displayName, details.username],
+      )
+      const token = await createSession(connection, result.insertId)
+      await connection.commit()
+      sendSession(res, token, creds.email)
     } catch (err) {
+      await connection?.rollback()
       if (err.code === 'ER_DUP_ENTRY') {
-        return res.status(409).json({ error: 'User already registered' })
+        const error = /username/.test(err.sqlMessage) ? 'That username is unavailable.' : 'User already registered'
+        return res.status(409).json({ error })
       }
       console.error(err)
       res.status(500).json({ error: 'Something went wrong' })
+    } finally {
+      connection?.release()
     }
   })
 
@@ -89,7 +117,7 @@ export function createApp({ profileRepository = mysqlProfileRepository } = {}) {
       if (!user || !(await verifyPassword(creds.password, user.password_hash))) {
         return res.status(401).json({ error: 'Invalid login credentials' })
       }
-      await startSession(res, user)
+      sendSession(res, await createSession(pool, user.id), user.email)
     } catch (err) {
       console.error(err)
       res.status(500).json({ error: 'Something went wrong' })
@@ -109,6 +137,7 @@ export function createApp({ profileRepository = mysqlProfileRepository } = {}) {
   })
 
   app.use('/api/profile', createProfileRouter(profileRepository))
+  app.use('/api/stores', createStoreRouter(storeRepository))
   app.use('/api/stores', createRatingsRouter())
 
   return app

@@ -7,8 +7,12 @@ const defaultSettings = {
   area: '',
 }
 
-export function profileResponse(session, settings) {
-  return { email: session.email, ...(settings ?? defaultSettings) }
+export function profileResponse(session, settings, avatarVersion = null) {
+  return {
+    email: session.email,
+    ...(settings ?? defaultSettings),
+    avatarUrl: avatarVersion ? `/api/profile/avatar?v=${avatarVersion}` : null,
+  }
 }
 
 function isTextWithinLimit(value, limit) {
@@ -32,4 +36,17 @@ export function parseSettings(body) {
   }
 
   return { settings: { displayName, username: cleanUsername, bio, visibility, emailNotifications, area } }
+}
+
+export function parseAccountDetails(body) {
+  const { displayName, username } = body ?? {}
+  const cleanUsername = typeof username === 'string' ? username.trim() : ''
+  if (!cleanUsername || !isTextWithinLimit(cleanUsername, 30)) {
+    return { error: 'Please enter a valid username.' }
+  }
+  const cleanDisplayName = typeof displayName === 'string' ? displayName.trim() : ''
+  if (!cleanDisplayName || !isTextWithinLimit(cleanDisplayName, 80)) {
+    return { error: 'Please enter a display name.' }
+  }
+  return { details: { displayName: cleanDisplayName, username: cleanUsername } }
 }

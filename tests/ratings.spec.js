@@ -13,7 +13,10 @@ import { createServer } from 'vite'
 let vite
 
 test.beforeAll(async () => {
-  vite = await createServer({ server: { host: '127.0.0.1', port: 0 } })
+  vite = await createServer({
+    cacheDir: 'node_modules/.vite-playwright-ratings',
+    server: { host: '127.0.0.1', port: 0 },
+  })
   await vite.listen()
 })
 
@@ -25,10 +28,23 @@ function storePage(id) {
   return new URL('/stores/' + id, vite.resolvedUrls.local[0]).href
 }
 
+// A fake store so the store page has something to show.
+const store = {
+  id: 1,
+  name: 'Threadline Apparel',
+  neighborhood: 'Westwood',
+  location: '1000 Westwood Blvd',
+  hours: '10am - 9pm',
+  categories: ['Clothing'],
+  styles: [],
+}
+
 // Fake backend for store 1.
 // otherRatings = ratings from other users, myRating = the logged in user's rating.
 async function fakeRatingApi(page, otherRatings, myRating, loggedIn = true) {
   const saved = { myRating: myRating, puts: [] }
+
+  await page.route('**/api/stores/1', (route) => route.fulfill({ json: store }))
 
   await page.route('**/api/stores/1/rating', async (route) => {
     const request = route.request()
