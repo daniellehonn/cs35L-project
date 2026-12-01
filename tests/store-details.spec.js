@@ -6,7 +6,10 @@ const threadline = { ...sampleStores.find(store => store.name === 'Threadline Ap
 let vite
 
 test.beforeAll(async () => {
-  vite = await createServer({ server: { host: '127.0.0.1', port: 0 } })
+  vite = await createServer({
+    cacheDir: 'node_modules/.vite-playwright-store-details',
+    server: { host: '127.0.0.1', port: 0 },
+  })
   await vite.listen()
 })
 

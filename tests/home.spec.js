@@ -1,4 +1,27 @@
 // [GenAI Use] Documentation -------
+// [GenAI Use] Prompt ID: "VITE-EPERM-001"
+// [GenAI Use] Prompt: "Investigate and fix the Vite EPERM dependency-cache rename warning seen during npm test."
+// [GenAI Use] Model & effort: "GPT-6.0 Luna (Github Copilot). Reasoning effort: High."
+// [GenAI Use] Context: "AGENTS.md, tests/home.spec.js, tests/profile.spec.js, and vite.config.js."
+// [GenAI Use] Changes made/location: "Isolated this browser spec's Vite dependency cache in its beforeAll setup."
+// [GenAI Use] Reflection: These changes were made when I was running the tests on my laptop (Windows) and ran into an EPERM error.
+//                         I used GitHub Copilot Auto inside my IDE because I had a feeling the error was a simple debugging issue
+//                         with the test and more likely a small issue than something high-level. Auto selected GPT-6.0 Luna on High
+//                         reasoning.
+//
+//                         After reading the explanation and reviewing its code, the change was clear. The cache was shared before
+//                         this small code change. When the specs ran, Vite would try editing the same cache file at the same time.
+//
+//                         The fix was simple: give each spec its own cache folder.
+//
+//                         This was done before site.spec.js and store-details.spec.js were created. They were added when Danielle merged
+//                         her branch into main. Because I understood what the LLM's code did and why it was important, I also added the
+//                         separate cache folders to those specs to prevent an error, although the tests passed locally without them.
+//
+//                         After the change, all 94 tests passed with 11 workers and no EPERM errors.
+// [GenAI Use] Documentation -------
+
+// [GenAI Use] Documentation -------
 // [GenAI Use] Prompt ID: "TM-HOME-RED-001"
 /* [GenAI Use] Prompt: "Frontend-Revamp Coding Session: Figma Implementation
 
@@ -122,7 +145,14 @@ const accessoriesStore = 'Loop & Latch'
 let vite
 
 test.beforeAll(async () => {
-  vite = await createServer({ server: { host: '127.0.0.1', port: 0 } })
+  // [GenAI Use] Prompt ID: "VITE-EPERM-001"
+  // [GenAI Use] Prompt: "Isolate each browser spec's Vite dependency cache."
+  // [GenAI Use] LLM Response Start
+  vite = await createServer({
+    cacheDir: 'node_modules/.vite-playwright-home',
+    server: { host: '127.0.0.1', port: 0 },
+  })
+  // [GenAI Use] LLM Response End
   await vite.listen()
 })
 
