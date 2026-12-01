@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { createProfileClient } from '../api/profile.js'
+import { resizeAvatar } from '../profile/resizeAvatar.js'
 
 export function useProfileSettings() {
   const [client] = useState(createProfileClient)
@@ -7,6 +8,7 @@ export function useProfileSettings() {
   const [draft, setDraft] = useState(null)
   const [error, setError] = useState(null)
   const [saveStatus, setSaveStatus] = useState('idle')
+  const [avatarStatus, setAvatarStatus] = useState({ busy: false, error: null })
   const saving = saveStatus === 'saving'
 
   useEffect(() => {
@@ -56,8 +58,32 @@ export function useProfileSettings() {
     }
   }
 
+  async function changeAvatar(action) {
+    setAvatarStatus({ busy: true, error: null })
+    try {
+      await action()
+      setAvatarStatus({ busy: false, error: null })
+    } catch (err) {
+      setAvatarStatus({ busy: false, error: err.message })
+    }
+  }
+
+  function uploadAvatar(event) {
+    const [file] = event.target.files
+    event.target.value = ''
+    if (file) changeAvatar(async () => client.uploadAvatar(await resizeAvatar(file)))
+  }
+
+  function removeAvatar() {
+    changeAvatar(() => client.removeAvatar())
+  }
+
   return {
     profile,
+    avatarBusy: avatarStatus.busy,
+    avatarError: avatarStatus.error,
+    uploadAvatar,
+    removeAvatar,
     draft,
     error,
     saving,

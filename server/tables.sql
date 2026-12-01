@@ -23,3 +23,38 @@ CREATE TABLE IF NOT EXISTS user_profiles (
   area VARCHAR(100) NOT NULL DEFAULT '',
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS user_avatars (
+  user_id INT PRIMARY KEY,
+  content_type VARCHAR(20) NOT NULL,
+  image MEDIUMBLOB NOT NULL,
+  updated_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS stores (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  place_id VARCHAR(255) NOT NULL UNIQUE,
+  name VARCHAR(255) NOT NULL,
+  categories JSON NOT NULL,
+  neighborhood VARCHAR(100) NOT NULL,
+  address_line1 VARCHAR(255),
+  address_line2 VARCHAR(255),
+  street VARCHAR(255),
+  housenumber VARCHAR(50),
+  city VARCHAR(100),
+  state VARCHAR(100),
+  postcode VARCHAR(20),
+  lat DECIMAL(9,6) NOT NULL,
+  lon DECIMAL(9,6) NOT NULL,
+  opening_hours VARCHAR(255),
+  phone VARCHAR(50),
+  email VARCHAR(255),
+  website VARCHAR(500),
+  brand VARCHAR(255),
+  description TEXT,
+  clothes VARCHAR(255),
+  image_url VARCHAR(1000),
+  raw_details JSON,
+  fetched_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;

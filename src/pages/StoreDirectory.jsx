@@ -6,76 +6,75 @@
 // [GenAI Use] Changes made/location: "The directory now imports the same records as the homepage and detail route."
 // [GenAI Use] Reflection: LLM is updating imports. Read the other files for more on my reflection for these changes.
 // [GenAI Use] Documentation -------
-import { useEffect, useState } from 'react'
+import { useMemo, useState } from 'react'
 import StoreCard from '../components/StoreCard.jsx'
 // [GenAI Use] Prompt ID: "TM-HOME-GREEN-001"
 // [GenAI Use] Prompt: "Read the shared catalog in the store directory."
 // [GenAI Use] LLM Response Start
-import { getStores } from '../api/stores.js'
+import { useFashionStores } from '../stores/useFashionStores.js'
 // [GenAI Use] LLM Response End
+import { ALL_STORES, categoryOptions, filterStores } from '../stores/storeFilters.js'
+import './StoreDirectory.css'
+
+const PAGE_SIZE = 60
 
 function StoreDirectory() {
-  const [stores, setStores] = useState(null)
-  const [error, setError] = useState(null)
-  const [selectedCategory, setSelectedCategory] = useState('All')
+  const { stores, error } = useFashionStores()
+  const [query, setQuery] = useState('')
+  const [category, setCategory] = useState(ALL_STORES)
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
+  const categories = useMemo(() => categoryOptions(stores ?? []), [stores])
+  const matches = useMemo(() => filterStores(stores ?? [], query, category), [stores, query, category])
 
-  useEffect(() => {
-    let ignore = false
-    getStores()
-      .then((data) => { if (!ignore) setStores(data) })
-      .catch((err) => { if (!ignore) setError(err.message) })
-    return () => { ignore = true }
-  }, [])
-
-  if (error) return <p>Couldn't load stores: {error}</p>
-  if (!stores) return <p>Loading stores…</p>
-
-  const categories = ['All', ...getAllCategories(stores)]
-  const visibleStores = filterStoresByCategory(stores, selectedCategory)
+  function updateFilter(setter) {
+    return value => {
+      setter(value)
+      setVisibleCount(PAGE_SIZE)
+    }
+  }
+  const search = updateFilter(setQuery)
+  const choose = updateFilter(setCategory)
 
   return (
-    <section>
-      <h1>Store Directory</h1>
+    <main className="directory-page">
+      <header className="directory-header">
+        <p className="explore-eyebrow">Directory</p>
+        <h1>Store directory</h1>
+        <p>Every clothing, accessories, and vintage shop on ThreadMap.</p>
+      </header>
 
-      {/* categories */} 
-      <div role="group" aria-label="Filter by category">
-        {categories.map((category) => (
-          <button
-            key={category}
-            type="button"
-            onClick={() => setSelectedCategory(category)}
-            aria-pressed={selectedCategory === category}
-          >
-            {category}
-          </button>
-        ))}
+      <div className="directory-controls">
+        <label className="explore-search">
+          <span className="explore-search-icon" aria-hidden="true" />
+          <span className="sr-only">Search stores or styles</span>
+          <input type="search" placeholder="Search stores, styles, or neighborhoods" value={query}
+            onChange={event => search(event.target.value)} />
+        </label>
+        <div className="explore-filters" role="group" aria-label="Store categories">
+          {categories.map(tag => (
+            <button type="button" key={tag} aria-pressed={tag === category} onClick={() => choose(tag)}>{tag}</button>
+          ))}
+        </div>
       </div>
 
-      {/* stores based on categories */} 
-      {visibleStores.length === 0 ? (
-        <p>No stores found in this category.</p>
-      ) : (
-        <ul>
-          {visibleStores.map((store) => (
-            <StoreCard key={store.id} store={store} />
-          ))}
-        </ul>
+      <p className="directory-count" role="status">
+        {error ? `Couldn't load stores: ${error}`
+          : !stores ? 'Loading stores…'
+          : matches.length === 0 ? 'No matching stores'
+          : `${matches.length} ${matches.length === 1 ? 'store' : 'stores'}`}
+      </p>
+
+      <ul className="directory-grid" aria-label="Directory results">
+        {matches.slice(0, visibleCount).map(store => <StoreCard key={store.id} store={store} />)}
+      </ul>
+
+      {matches.length > visibleCount && (
+        <button type="button" className="directory-more" onClick={() => setVisibleCount(visibleCount + PAGE_SIZE)}>
+          Show more stores
+        </button>
       )}
-    </section>
+    </main>
   )
-} export default StoreDirectory
-
-{/* helper functions to get categories  */} 
-function getAllCategories(stores) {
-  const categories = new Set()
-  stores.forEach((store) => {
-    store.categories.forEach((category) => categories.add(category))
-  })
-  return Array.from(categories).sort()
 }
 
-{/* helper functions to filter stores by category  */} 
-export function filterStoresByCategory(stores, category) {
-  if (category === 'All') return stores
-  return stores.filter((store) => store.categories.includes(category))
-}
+export default StoreDirectory

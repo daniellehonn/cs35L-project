@@ -1,54 +1,19 @@
-.card-container {
-    --card-padding: 1.5rem;
-    --card-border-radius: 12px;
-    --card-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -2px rgba(0,0,0,0.1);
-
-    background: #ffffff;
-    color: #1a1a1a;
-    border-radius: var(--card-border-radius);
-    padding: var(--card-padding);
-    margin-bottom: 1.5rem;
-    list-style: none;
-
-    display: flex;         
-    align-items: stretch;  
-    gap: 1.5rem;
-
-    box-shadow: var(--card-shadow);
-    transition: transform 0.2s ease-in-out;
+.store-card {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 14px;
+  height: 100%;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: white;
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
-
-.card-container h2 {
-    color: #1a1a1a;
-}
-
-
-.card-info {
-    flex: 1;
-    text-align: left;
-}
-
-/* Placeholder until stores have real images */
-.card-image {
-    width: 150px;
-    background: #a1a1a1;
-    border-radius: var(--card-border-radius);
-    flex-shrink: 0;         
-}
-
-.card-tags {
-    display: flex;
-    flex-wrap: wrap;        
-    gap: 0.5rem;
-    padding: 0;
-    margin: 0.5rem 0 0;
-    list-style: none;
-}
-
-.card-tag {
-    padding: 0.25rem 0.75rem;
-    border-radius: 10px;   
-    background: #f2f2f4;
-    color: #000000;
-    font-size: 0.875rem;
-}
+.store-card:hover { border-color: #b9c5cf; box-shadow: 0 6px 18px #2838470f; }
+.store-card-swatch { width: 72px; height: 72px; min-height: 0; align-self: start; }
+.store-card-copy { display: grid; gap: 3px; min-width: 0; }
+.store-card-copy strong { overflow: hidden; font-size: 16px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+.store-card-area, .store-card-hours { overflow: hidden; color: var(--muted); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.store-card .shop-tags { margin-top: 4px; }

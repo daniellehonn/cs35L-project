@@ -34,8 +34,10 @@
 // [GenAI Use] Prompt: "Render a real street map with selectable store pins and zoom controls."
 // [GenAI Use] LLM Response Start
 import { useEffect, useRef, useState } from 'react'
-import L from 'leaflet'
+import L from '../lib/leaflet.js'
+import 'leaflet.markercluster'
 import 'leaflet/dist/leaflet.css'
+import 'leaflet.markercluster/dist/MarkerCluster.css'
 
 function fitPins(map, pins) {
   // In mobile List view the map starts hidden. Let Leaflet first measure it when visible.
@@ -45,10 +47,21 @@ function fitPins(map, pins) {
   map.fitBounds(L.latLngBounds(points), { padding: [40, 44], maxZoom: 16, animate: false })
 }
 
+function clusterIcon(cluster) {
+  const count = cluster.getChildCount()
+  return L.divIcon({
+    html: `<span aria-hidden="true">${count}</span><span class="sr-only">${count} stores, zoom in</span>`,
+    className: 'explore-cluster',
+    iconSize: [46, 46],
+  })
+}
+
 export default function StoreMap({ stores, selectedId, onSelect }) {
   const container = useRef(null)
   const mapRef = useRef(null)
+  const clusterRef = useRef(null)
   const pinsRef = useRef(new Map())
+  const pinsRebuiltRef = useRef(false)
   const [missingTiles, setMissingTiles] = useState(false)
 
   useEffect(() => {
@@ -65,7 +78,7 @@ export default function StoreMap({ stores, selectedId, onSelect }) {
     L.control.zoom({ position: 'topright' }).addTo(map)
     const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors | Store data by <a href="https://www.geoapify.com/">Geoapify</a>',
     })
     const failedTiles = new Set()
     tiles.on('tileerror', ({ tile }) => {
@@ -93,7 +106,12 @@ export default function StoreMap({ stores, selectedId, onSelect }) {
 
   useEffect(() => {
     const map = mapRef.current
-    const layer = L.layerGroup().addTo(map)
+    const layer = L.markerClusterGroup({
+      maxClusterRadius: 50,
+      showCoverageOnHover: false,
+      iconCreateFunction: clusterIcon,
+    }).addTo(map)
+    clusterRef.current = layer
     const pins = new Map()
     for (const store of stores) {
       if (!store.coordinates) continue
@@ -113,10 +131,12 @@ export default function StoreMap({ stores, selectedId, onSelect }) {
         iconSize: [44, 44],
         iconAnchor: [22, 44],
       })
-      const marker = L.marker(store.coordinates, { icon, keyboard: false }).addTo(layer)
+      const marker = L.marker(store.coordinates, { icon, keyboard: false })
+      layer.addLayer(marker)
       pins.set(store.id, { marker, button })
     }
     pinsRef.current = pins
+    pinsRebuiltRef.current = true
     fitPins(map, pins)
     if (!pins.size && map.getZoom() === undefined) map.fitWorld()
     return () => { layer.remove() }
@@ -130,9 +150,14 @@ export default function StoreMap({ stores, selectedId, onSelect }) {
       button.setAttribute('aria-pressed', String(selected))
       marker.setZIndexOffset(selected ? 500 : 0)
     }
-    const point = pins.get(selectedId)?.marker.getLatLng()
-    if (point && map.getZoom() !== undefined && map.getSize().x > 0) {
-      if (!map.getBounds().pad(-0.1).contains(point)) map.panTo(point, { animate: false })
+    const justRebuilt = pinsRebuiltRef.current
+    pinsRebuiltRef.current = false
+    const marker = pins.get(selectedId)?.marker
+    if (!marker || map.getZoom() === undefined || map.getSize().x === 0) return
+    if (clusterRef.current.getVisibleParent(marker) !== marker) {
+      if (!justRebuilt) clusterRef.current.zoomToShowLayer(marker)
+    } else if (!map.getBounds().pad(-0.1).contains(marker.getLatLng())) {
+      map.panTo(marker.getLatLng(), { animate: false })
     }
   }, [selectedId, stores])
 

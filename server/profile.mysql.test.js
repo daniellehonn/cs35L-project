@@ -84,4 +84,25 @@ test.describe('MySQL profile repository', { tag: '@mysql' }, () => {
     expect(await profiles.findSettings(otherId)).toEqual(other)
     expect(await profiles.findSettings(ownerId)).toEqual(owner)
   })
+
+  test('saves, replaces, and deletes a profile picture', async () => {
+    const userId = await createUser()
+    expect(await profiles.findAvatarVersion(userId)).toBeNull()
+
+    const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3])
+    await profiles.saveAvatar(userId, { contentType: 'image/png', image: png })
+    const firstVersion = await profiles.findAvatarVersion(userId)
+    const saved = await profiles.findAvatar(userId)
+    expect(saved.contentType).toBe('image/png')
+    expect(Buffer.compare(saved.image, png)).toBe(0)
+
+    await new Promise(resolve => setTimeout(resolve, 5))
+    const jpeg = Buffer.from([0xff, 0xd8, 0xff, 9, 9])
+    await profiles.saveAvatar(userId, { contentType: 'image/jpeg', image: jpeg })
+    expect(await profiles.findAvatarVersion(userId)).toBeGreaterThan(firstVersion)
+    expect((await profiles.findAvatar(userId)).contentType).toBe('image/jpeg')
+
+    await profiles.deleteAvatar(userId)
+    expect(await profiles.findAvatar(userId)).toBeNull()
+  })
 })
