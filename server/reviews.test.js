@@ -20,7 +20,6 @@ import { expect, test } from '@playwright/test'
 import { createApp } from './app.js'
 
 const mayaToken = 'a'.repeat(64) // user 1, has already reviewed store 1
-const joeToken = 'b'.repeat(64) // user 2, has already reviewed store 1
 const samToken = 'c'.repeat(64) // user 3, has not reviewed store 1
 
 const mayaReview = { id: 1, author: 'maya_chen', body: 'Great denim selection.', createdAt: '2026-11-30T23:45:00.000Z' }
