@@ -2,7 +2,7 @@
 
 ## Architecture
 
-ThreadMap is a single-page React app backed by an Express JSON API and a MySQL database. The three diagrams below show its run-time components, the profile-save flow, and the stored data.
+ThreadMap is a single-page React app backed by an Express JSON API and a MySQL database. The three diagrams below show its run-time components, the stored data, and the profile-save flow.
 
 ### 1. Component diagram (run-time view)
 
@@ -16,34 +16,103 @@ flowchart LR
     API["«component»<br/>Express API Server"]
     ISql(("SQL"))
     DB["«component»<br/>MySQL Database"]
+    ITiles(("Map tiles"))
+    OSM["«external»<br/>OpenStreetMap"]
+    Importer["«component»<br/>Store Importer<br/><i>run by hand</i>"]
+    IPlaces(("Places API"))
+    Geo["«external»<br/>Geoapify"]
 
     App -. requires .-> IStatic
     App -. requires .-> IProxy
+    App -. requires .-> ITiles
     IStatic --- Vite
     IProxy --- Vite
+    ITiles --- OSM
     Vite -. requires .-> IHttp
     IHttp --- API
     API -. requires .-> ISql
+    Importer -. requires .-> ISql
+    Importer -. requires .-> IPlaces
+    IPlaces --- Geo
     ISql --- DB
 ```
 
 | Interface | Operations | Provided by | Required by |
 |---|---|---|---|
 | Static frontend | `GET /` (HTML, JS, CSS) | Vite Dev Server | React App |
-| HTTP API (proxy) | `POST /api/signup`, `POST /api/login`, `POST /api/logout`, `GET /api/profile`, `PUT /api/profile` | Vite Dev Server | React App |
-| HTTP API (Express) | the same five endpoints, forwarded unchanged | Express API Server | Vite Dev Server |
-| SQL (mysql2 pool) | `SELECT`/`INSERT` on `users`, `sessions`, `user_profiles`; `UPDATE user_profiles`; `DELETE sessions`; `START TRANSACTION`/`COMMIT`/`ROLLBACK` | MySQL Database | Express API Server |
+| HTTP API (proxy) | Auth: `POST /api/signup`, `POST /api/login`, `POST /api/logout`<br/>Profile: `GET`/`PUT /api/profile`, `GET`/`PUT`/`DELETE /api/profile/avatar`<br/>Stores: `GET /api/stores`, `GET /api/stores/:id` | Vite Dev Server | React App |
+| HTTP API (Express) | the same ten endpoints, forwarded unchanged | Express API Server | Vite Dev Server |
+| SQL (mysql2 pool) | `SELECT`/`INSERT`/`UPDATE`/`DELETE`; `START TRANSACTION`/`COMMIT`/`ROLLBACK` | MySQL Database | Express API Server (user tables, reads `stores`), Store Importer (writes `stores`) |
+| Map tiles | `GET https://tile.openstreetmap.org/{z}/{x}/{y}.png` | OpenStreetMap | React App |
+| Places API | Geoapify Places and Place Details | Geoapify | Store Importer |
 
-How to read it: each circle is an interface, a solid line joins it to the component that provides it, and a dashed `requires` arrow comes from the component that uses it (Mermaid has no ball-and-socket shapes).
+How to read it: each circle is an interface, a solid line joins it to the component that provides it, and a dashed `requires` arrow comes from the component that uses it (Mermaid has no ball-and-socket shapes). `«external»` marks services outside the project.
 
-- The React App reaches the server only through the five HTTP endpoints.
-- `/signup` calls `POST /api/signup`, `POST /api/login` and `POST /api/logout`; `/profile` calls `GET /api/profile` and `PUT /api/profile`.
-- Only the Express API Server talks to MySQL.
-- The Vite Dev Server runs only in development.
-- Vite serves the frontend and forwards `/api` requests to Express on port 3001.
-- `/`, `/stores` and `/stores/:storeId` call `GET /api/stores` and `GET /api/stores/:id`, which read the `stores` table. See [Store data](#store-data).
+- The React App reaches our server only through the ten HTTP endpoints.
+- Which page calls which endpoint:
+  - on startup, to show the signed-in user in the header: `GET /api/profile`, plus `GET /api/profile/avatar` for the picture
+  - `/` and `/stores`: `GET /api/stores`
+  - `/stores/:storeId`: `GET /api/stores/:id`
+  - `/signup`: `POST /api/signup` or `POST /api/login`
+  - `/profile`: `GET`/`PUT /api/profile`, `PUT`/`DELETE /api/profile/avatar`, `POST /api/logout`
+- The map on `/` loads its tiles straight from OpenStreetMap.
+- Within the app, only the Express API Server talks to MySQL.
+- The Store Importer is a separate script (`npm run import:stores`). It downloads stores from Geoapify and saves them in the `stores` table. See [Store data](#store-data).
+- The Vite Dev Server runs only in development, where it serves the frontend and forwards `/api` requests to Express on port 3001.
 
-### 2. Sequence diagram (behavioral view): save profile settings
+### 2. ER diagram (data view, Chen notation)
+
+```mermaid
+flowchart LR
+    users_id(["id (PK)"])
+    users["users"]
+    signsIn{"signs in with"}
+    hasProfile{"has"}
+    hasAvatar{"has"}
+    sessions["sessions"]
+    profiles["user_profiles"]
+    avatars["user_avatars"]
+    sessions_token(["token (PK)"])
+    sessions_userId(["user_id (FK)"])
+    profiles_userId(["user_id (PK, FK)"])
+    avatars_userId(["user_id (PK, FK)"])
+    stores["stores"]
+    stores_id(["id (PK)"])
+
+    users_id --- users
+    users ---|1| signsIn
+    signsIn ---|N| sessions
+    users ---|1| hasProfile
+    hasProfile ---|1| profiles
+    users ---|1| hasAvatar
+    hasAvatar ---|1| avatars
+    sessions --- sessions_token
+    sessions --- sessions_userId
+    profiles --- profiles_userId
+    avatars --- avatars_userId
+    stores --- stores_id
+```
+
+The database has five tables. The four user tables are linked by three relationships, and `stores` stands alone.
+
+- Rectangles are tables, diamonds are relationships, and rounded shapes are attributes (only keys are shown).
+- The numbers on the lines are cardinalities.
+- A user has many sessions (1–N).
+- A user has one profile (1–1), created in the same transaction as the account at signup.
+- A user has at most one profile picture (1–1, optional), stored as an image in `user_avatars`.
+- `stores` has no links to the other tables. The Store Importer fills it, and the app only reads it.
+- The other columns are:
+  - `users`: `email`, `password_hash`, `created_at`
+  - `sessions`: `created_at`, `expires_at`
+  - `user_profiles`: `display_name`, `username`, `bio`, `visibility`, `email_notifications`, `area`
+  - `user_avatars`: `content_type`, `image`, `updated_at`
+  - `stores`: `place_id`, `name`, `categories`, `neighborhood`, `lat`, `lon`, plus address, hours, contact and other Geoapify fields
+- `username` is `UNIQUE` (the source of the 409).
+- `users.email` and `stores.place_id` are also `UNIQUE`.
+- Sessions expire 7 days after they're created, or are deleted on logout.
+- Deleting a user deletes its sessions, profile and profile picture.
+
+### 3. Sequence diagram (behavioral view): save profile settings
 
 ```mermaid
 %%{init: {"sequence": {"mirrorActors": false}}}%%
@@ -84,7 +153,9 @@ sequenceDiagram
             else username available
                 db-->>api: ok
                 api->>db: COMMIT
-                api-->>app: 200 profileResponse(session, settings)
+                api->>db: SELECT user_avatars WHERE user_id = ? (findAvatarVersion)
+                db-->>api: version or empty
+                api-->>app: 200 profileResponse(session, settings, avatarVersion)
             end
             deactivate db
         end
@@ -99,49 +170,10 @@ The diagram follows one profile save, from clicking "Save changes" to the server
 
 - Vite is left out because its proxy forwards requests unchanged.
 - `findSession` runs only when the `access_token` cookie is present and well-formed (64 lowercase hex characters); otherwise the request goes straight to 401.
-- A taken username makes the `UPDATE` that sets `username` fail on its `UNIQUE` constraint (`ER_DUP_ENTRY`).
-- The whole transaction then rolls back, and the server returns 409.
+- A taken username makes the `UPDATE` that sets `username` fail on its `UNIQUE` constraint (`ER_DUP_ENTRY`), so the whole transaction rolls back and the server returns 409.
+- After the commit, the server looks up the profile picture so the response includes `avatarUrl`.
 - Any other error returns 500 "Something went wrong. Please try again."
-- Loading the page works the same way: `GET /api/profile` checks the session, reads the profile with `findSettings`, and returns 200, or 401/500 on failure.
-
-### 3. ER diagram (data view, Chen notation)
-
-```mermaid
-flowchart LR
-    users_id(["id (PK)"])
-    users["users"]
-    signsIn{"signs in with"}
-    hasProfile{"has"}
-    sessions["sessions"]
-    profiles["user_profiles"]
-    sessions_token(["token (PK)"])
-    sessions_userId(["user_id (FK)"])
-    profiles_userId(["user_id (PK, FK)"])
-
-    users_id --- users
-    users ---|1| signsIn
-    signsIn ---|N| sessions
-    users ---|1| hasProfile
-    hasProfile ---|1| profiles
-    sessions --- sessions_token
-    sessions --- sessions_userId
-    profiles --- profiles_userId
-```
-
-The database has three tables, linked by two relationships.
-
-- Rectangles are tables, diamonds are relationships, and rounded shapes are attributes (only keys are shown).
-- The numbers on the lines are cardinalities.
-- A user has many sessions (1–N).
-- A user has at most one profile (1–1, optional), because the profile row is only created on the first save.
-- The other columns are:
-  - `users`: `email`, `password_hash`, `created_at`
-  - `sessions`: `created_at`, `expires_at`
-  - `user_profiles`: `display_name`, `username`, `bio`, `visibility`, `email_notifications`, `area`
-- `username` is `UNIQUE` (the source of the 409).
-- `users.email` is also `UNIQUE`.
-- Sessions expire 7 days after they're created, or are deleted on logout.
-- Deleting a user deletes its sessions and profile.
+- Loading the page works the same way: `GET /api/profile` checks the session, reads the profile with `findSettings` and the picture with `findAvatarVersion`, and returns 200, or 401/500 on failure.
 
 ## Database setup
 
