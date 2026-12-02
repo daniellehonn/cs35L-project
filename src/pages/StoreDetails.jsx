@@ -18,6 +18,13 @@ import StoreSwatch from '../components/StoreSwatch.jsx'
 import ReviewCard from '../components/ReviewCard.jsx'
 import './StoreDetails.css'
 
+// sample review for demonstration purposes
+const SAMPLE_REVIEW = {
+  author: 'Cherry Ni',
+  body: 'I love this store! The staff are friendly and the selection is great.',
+  createdAt: '2026-11-30T23:45:00.000Z',
+}
+
 export default function StoreDetails() {
   const { storeId } = useParams()
   const [result, setResult] = useState({ storeId: null, store: null, error: null })
@@ -87,7 +94,8 @@ export default function StoreDetails() {
 
         <section id="store-reviews" className="store-details__reviews">
           <h2>Reviews</h2>
-          <ReviewCard />
+          {/*SAMPLE REVIEW*/}
+          <ReviewCard review={SAMPLE_REVIEW} />
         </section>
       </article>
     </main>
