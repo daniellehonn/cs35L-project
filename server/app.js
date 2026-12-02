@@ -6,6 +6,8 @@ import { mysqlProfileRepository } from './profileDb.js'
 import { createProfileRouter } from './profileRoutes.js'
 import { parseAccountDetails } from './profileSettings.js'
 import { readSessionToken } from './session.js'
+import { mysqlReviewRepository } from './reviewDb.js'
+import { createReviewRouter } from './reviewRoutes.js'
 import { mysqlStoreRepository } from './storeDb.js'
 import { createStoreRouter } from './storeRoutes.js'
 
@@ -63,6 +65,7 @@ const readCredentials = (req, res) => {
 export function createApp({
   profileRepository = mysqlProfileRepository,
   storeRepository = mysqlStoreRepository,
+  reviewRepository = mysqlReviewRepository,
 } = {}) {
   const app = express()
   app.disable('x-powered-by')
@@ -135,6 +138,7 @@ export function createApp({
     }
   })
 
+  app.use('/api/stores/:storeId/reviews', createReviewRouter({ reviewRepository, storeRepository, profileRepository }))
   app.use('/api/profile', createProfileRouter(profileRepository))
   app.use('/api/stores', createStoreRouter(storeRepository))
 
