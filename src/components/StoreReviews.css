@@ -1,0 +1,12 @@
+.store-reviews__list { display: grid; gap: 10px; }
+
+.store-reviews__add-review {
+  display: block;
+  width: 100%;
+  padding: 14px 16px;
+  margin: 8px 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: white;
+  color: var(--ink);
+}
