@@ -38,11 +38,11 @@ function StoreReviews({ storeId }) {
 
   return (
     <>
-    <button className="store-reviews__add-review">
+    <div className="store-reviews__add-review">
       {user === null && <p><Link to="/signup">Sign in to leave a review</Link></p>}
       {user && !hasReviewed && <ReviewForm onSubmit={handleSubmit} />}
       {hasReviewed && <p>You've reviewed this store.</p>}
-    </button>
+    </div>
       {reviews.length === 0 ? (
         <p>No reviews yet.</p>
       ) : (
