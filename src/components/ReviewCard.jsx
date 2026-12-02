@@ -6,8 +6,8 @@ import './ReviewCard.css'
 // [GenAI Use] Model & effort: "Claude Opus 5.5 (claude-opus-5-5). Reasoning effort: Unavailable"
 // [GenAI Use] LLM Response Start
 const reviewDateFormat = new Intl.DateTimeFormat(undefined, {
-  dateStyle: 'medium', 
-  timeStyle: 'short', 
+  dateStyle: 'medium',
+  timeStyle: 'short',
 })
 // [GenAI Use] LLM Response End
 // [GenAI Use] Reflection: Created once and reused. Uses the viewer's locale and time zone. This approach ensures that the displayed date and time are easily understandable by users from different regions.

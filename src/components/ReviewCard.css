@@ -27,7 +27,7 @@
 
 /* Adds '@' prefix for usernames, but not for anonymous reviews. Uses a CSS class to style the author differently if it's a username. */
 .review-card__author--handle::before {
-  content: '@'; 
+  content: '@';
   content: '@' / '';
 }
 
