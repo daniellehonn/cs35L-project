@@ -1,3 +1,12 @@
+-- [GenAI Use] Documentation -------
+-- [GenAI Use] Prompt ID: "MERGE-13-17-001"
+-- [GenAI Use] Prompt: "prepare the merge, then tell me what commands im running to make it happen"
+-- [GenAI Use] Model & effort: "GPT-6.2 Astra, effort unavailable"
+-- [GenAI Use] Context: "PR 13 and PR 17 schema changes"
+-- [GenAI Use] Changes made/location: "Preserved the ratings and reviews tables in the merge."
+-- [GenAI Use] Reflection: Waiting for Reflection
+-- [GenAI Use] Documentation -------
+
 CREATE TABLE IF NOT EXISTS users (
   id INT AUTO_INCREMENT PRIMARY KEY,
   email VARCHAR(255) NOT NULL UNIQUE,
@@ -59,6 +68,9 @@ CREATE TABLE IF NOT EXISTS stores (
   fetched_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
+-- [GenAI Use] Prompt ID: "MERGE-13-17-001"
+-- [GenAI Use] Prompt: "Prepare the ratings and reviews merge."
+-- [GenAI Use] LLM Response Start
 CREATE TABLE IF NOT EXISTS ratings (
   user_id INT NOT NULL,
   store_id INT NOT NULL,
@@ -69,3 +81,16 @@ CREATE TABLE IF NOT EXISTS ratings (
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
   FOREIGN KEY (store_id) REFERENCES stores(id) ON DELETE CASCADE
 );
+
+CREATE TABLE IF NOT EXISTS reviews (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  store_id INT NOT NULL,
+  user_id INT NOT NULL,
+  body VARCHAR(2000) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY one_review_per_user (store_id, user_id),
+  FOREIGN KEY (store_id) REFERENCES stores(id) ON DELETE CASCADE,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci
+-- [GenAI Use] LLM Response End
+;

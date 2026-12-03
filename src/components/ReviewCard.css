@@ -1,0 +1,45 @@
+/* [GenAI Use] Documentation -------
+[GenAI Use] Prompt ID: "REVIEWCARD-GREEN-001"
+[GenAI Use] Prompt: ""Add styles for .review-card and its header, author, date, and body, using the site's colors"
+[GenAI Use] Model & effort: "Claude Opus 5.5 (claude-opus-5-5). Reasoning effort: Unavailable"
+[GenAI Use] Context: "src/components/ReviewCard.jsx, src/components/StoreCard.css, src/components/SiteLayout.css, src/pages/StoreDetails.css"
+
+
+[GenAI Use] LLM Response Start */
+
+.review-card {
+  display: grid;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: white;
+  color: var(--ink);
+}
+.review-card__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.review-card__author { font-size: 15px; font-weight: 650; overflow-wrap: anywhere; }
+
+/* Adds '@' prefix for usernames, but not for anonymous reviews. Uses a CSS class to style the author differently if it's a username. */
+.review-card__author--handle::before {
+  content: '@';
+  content: '@' / '';
+}
+
+.review-card__date { color: var(--muted); font-size: 13px; }
+/* Keeps the line breaks people type; overrides `.store-details__reviews p { color: muted }`. */
+.review-card .review-card__body {
+  margin: 0;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.5;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+/* [GenAI Use] LLM Response End */
+/* [GenAI Use] Reflection: Waiting for Reflection: The LLM created a well-structured CSS file for the ReviewCard component, ensuring proper styling and layout. */

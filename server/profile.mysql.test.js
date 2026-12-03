@@ -43,12 +43,8 @@ test.describe('MySQL profile repository', { tag: '@mysql' }, () => {
   })
 
   test.afterAll(async () => {
-    try {
-      for (const userId of createdUserIds) {
+    for (const userId of createdUserIds) {
         await pool.execute('DELETE FROM users WHERE id = ?', [userId])
-      }
-    } finally {
-      await pool.end()
     }
   })
 

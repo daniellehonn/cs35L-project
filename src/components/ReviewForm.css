@@ -1,0 +1,48 @@
+/* [GenAI Use] Documentation -------
+[GenAI Use] Prompt ID: "REVIEWS-UI-GREEN-001"
+[GenAI Use] Prompt: "Add styles for the add-review form."
+[GenAI Use] Model & effort: "Claude Opus 5.5 (claude-opus-5-5). Reasoning effort: Unavailable"
+[GenAI Use] Context: "src/components/ReviewCard.css, src/pages/UserProfile.css, src/components/SiteLayout.css"
+[GenAI Use] Changes made/location: "New file. Styles for .review-form: label, textarea, error message, and submit button, matching ReviewCard and the profile settings buttons. The LLM provided the code and the user placed it."
+
+[GenAI Use] Documentation ------- */
+
+/* [GenAI Use] Prompt ID: "REVIEWS-UI-GREEN-001"
+[GenAI Use] Prompt: "Styles for the add-review form."
+[GenAI Use] LLM Response Start */
+.review-form {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: white;
+}
+.review-form__label { color: var(--ink); font-size: 14px; font-weight: 650; }
+.review-form__input {
+  min-height: 90px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  resize: vertical;
+}
+.review-form__input:focus { outline: 2px solid var(--indigo, #40497c); outline-offset: 1px; }
+.review-form .review-form__error { margin: 0; color: #b3261e; font-size: 13px; }
+.review-form__submit {
+  justify-self: end;
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--indigo, #40497c);
+  color: white;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.review-form__submit:disabled { cursor: default; opacity: 0.6; }
+/* [GenAI Use] LLM Response End */
+/* [GenAI Use] Reflection: The LLM provided the requested styles for the add-review form. The code looks clean. */

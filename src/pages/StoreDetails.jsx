@@ -16,6 +16,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import StoreRating from '../components/StoreRating.jsx'
 import StoreSwatch from '../components/StoreSwatch.jsx'
+import StoreReviews from '../components/StoreReviews.jsx'
 import './StoreDetails.css'
 
 export default function StoreDetails() {
@@ -89,7 +90,7 @@ export default function StoreDetails() {
 
         <section id="store-reviews" className="store-details__reviews">
           <h2>Reviews</h2>
-          <p>No reviews yet.</p>
+          <StoreReviews storeId={store.id} />
         </section>
       </article>
     </main>
