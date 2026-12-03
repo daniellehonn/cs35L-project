@@ -40,19 +40,19 @@ flowchart LR
 | Interface | Operations | Provided by | Required by |
 |---|---|---|---|
 | Static frontend | `GET /` (HTML, JS, CSS) | Vite Dev Server | React App |
-| HTTP API (proxy) | Auth: `POST /api/signup`, `POST /api/login`, `POST /api/logout`<br/>Profile: `GET`/`PUT /api/profile`, `GET`/`PUT`/`DELETE /api/profile/avatar`<br/>Stores: `GET /api/stores`, `GET /api/stores/:id` | Vite Dev Server | React App |
-| HTTP API (Express) | the same ten endpoints, forwarded unchanged | Express API Server | Vite Dev Server |
-| SQL (mysql2 pool) | `SELECT`/`INSERT`/`UPDATE`/`DELETE`; `START TRANSACTION`/`COMMIT`/`ROLLBACK` | MySQL Database | Express API Server (user tables, reads `stores`), Store Importer (writes `stores`) |
+| HTTP API (proxy) | Auth: `POST /api/signup`, `POST /api/login`, `POST /api/logout`<br/>Profile: `GET`/`PUT /api/profile`, `GET`/`PUT`/`DELETE /api/profile/avatar`<br/>Stores: `GET /api/stores`, `GET /api/stores/:id`<br/>Ratings and reviews: `GET`/`PUT /api/stores/:id/rating`, `GET`/`POST /api/stores/:id/reviews` | Vite Dev Server | React App |
+| HTTP API (Express) | the same fourteen endpoints, forwarded unchanged | Express API Server | Vite Dev Server |
+| SQL (mysql2 pool) | `SELECT`/`INSERT`/`UPDATE`/`DELETE`; `START TRANSACTION`/`COMMIT`/`ROLLBACK` | MySQL Database | Express API Server (reads every table, writes all but `stores`), Store Importer (writes `stores`) |
 | Map tiles | `GET https://tile.openstreetmap.org/{z}/{x}/{y}.png` | OpenStreetMap | React App |
 | Places API | Geoapify Places and Place Details | Geoapify | Store Importer |
 
 How to read it: each circle is an interface, a solid line joins it to the component that provides it, and a dashed `requires` arrow comes from the component that uses it (Mermaid has no ball-and-socket shapes). `«external»` marks services outside the project.
 
-- The React App reaches our server only through the ten HTTP endpoints.
+- The React App reaches our server only through the fourteen HTTP endpoints.
 - Which page calls which endpoint:
   - on startup, to show the signed-in user in the header: `GET /api/profile`, plus `GET /api/profile/avatar` for the picture
   - `/` and `/stores`: `GET /api/stores`
-  - `/stores/:storeId`: `GET /api/stores/:id`
+  - `/stores/:storeId`: `GET /api/stores/:id`, `GET`/`PUT /api/stores/:id/rating`, `GET`/`POST /api/stores/:id/reviews`
   - `/signup`: `POST /api/signup` or `POST /api/login`
   - `/profile`: `GET`/`PUT /api/profile`, `PUT`/`DELETE /api/profile/avatar`, `POST /api/logout`
 - The map on `/` loads its tiles straight from OpenStreetMap.
@@ -78,6 +78,17 @@ flowchart LR
     avatars_userId(["user_id (PK, FK)"])
     stores["stores"]
     stores_id(["id (PK)"])
+    gives{"gives"}
+    writes{"writes"}
+    ratings["ratings"]
+    reviews["reviews"]
+    ratingFor{"for"}
+    reviewAbout{"about"}
+    ratings_userId(["user_id (PK, FK)"])
+    ratings_storeId(["store_id (PK, FK)"])
+    reviews_id(["id (PK)"])
+    reviews_userId(["user_id (FK)"])
+    reviews_storeId(["store_id (FK)"])
 
     users_id --- users
     users ---|1| signsIn
@@ -86,31 +97,48 @@ flowchart LR
     hasProfile ---|1| profiles
     users ---|1| hasAvatar
     hasAvatar ---|1| avatars
+    users ---|1| gives
+    gives ---|N| ratings
+    ratings ---|N| ratingFor
+    ratingFor ---|1| stores
+    users ---|1| writes
+    writes ---|N| reviews
+    reviews ---|N| reviewAbout
+    reviewAbout ---|1| stores
     sessions --- sessions_token
     sessions --- sessions_userId
     profiles --- profiles_userId
     avatars --- avatars_userId
+    ratings --- ratings_userId
+    ratings --- ratings_storeId
+    reviews --- reviews_id
+    reviews --- reviews_userId
+    reviews --- reviews_storeId
     stores --- stores_id
 ```
 
-The database has five tables. The four user tables are linked by three relationships, and `stores` stands alone.
+The database has seven tables. `users` is linked to its sessions, profile and profile picture, and `ratings` and `reviews` link users to stores.
 
 - Rectangles are tables, diamonds are relationships, and rounded shapes are attributes (only keys are shown).
 - The numbers on the lines are cardinalities.
 - A user has many sessions (1–N).
 - A user has one profile (1–1), created in the same transaction as the account at signup.
 - A user has at most one profile picture (1–1, optional), stored as an image in `user_avatars`.
-- `stores` has no links to the other tables. The Store Importer fills it, and the app only reads it.
+- A user can rate and review many stores, and a store can have many ratings and reviews (1–N). Each user gets one rating and one review per store.
+- The Store Importer fills `stores`, and the app only reads it.
 - The other columns are:
   - `users`: `email`, `password_hash`, `created_at`
   - `sessions`: `created_at`, `expires_at`
   - `user_profiles`: `display_name`, `username`, `bio`, `visibility`, `email_notifications`, `area`
   - `user_avatars`: `content_type`, `image`, `updated_at`
   - `stores`: `place_id`, `name`, `categories`, `neighborhood`, `lat`, `lon`, plus address, hours, contact and other Geoapify fields
-- `username` is `UNIQUE` (the source of the 409).
+  - `ratings`: `stars` (1–5), `updated_at`
+  - `reviews`: `body`, `created_at`
+- `username` is `UNIQUE` (the source of the 409 when saving a profile).
 - `users.email` and `stores.place_id` are also `UNIQUE`.
+- A second review of the same store returns 409. A second rating replaces the first.
 - Sessions expire 7 days after they're created, or are deleted on logout.
-- Deleting a user deletes its sessions, profile and profile picture.
+- Deleting a user deletes all of their data. Deleting a store deletes its ratings and reviews.
 
 ### 3. Sequence diagram (behavioral view): save profile settings
 
