@@ -1,4 +1,192 @@
-# cs35L-project
+# ThreadMap - A CS35L Project
+## About
+
+ThreadMap helps you find clothing and thrift stores around LA, explore them on a map, and leave ratings & reviews. Built by students, powered by deadlines, caffeine, SEbook tutorials, random YouTube videos, and remembering how to do something from that one project you did a year ago but never finished, launching Never!
+
+Created by Angelique Masequesmay ([@angeliquemasequesmay](https://github.com/angeliquemasequesmay)), Cherry Ni ([@cherrynii](https://github.com/cherrynii)), Danielle Hon ([@daniellehonn](https://github.com/daniellehonn)), Juan Ventura-Romero ([@Juan-V-Tech](https://github.com/Juan-V-Tech)), & Sophia Wang ([@sophiawang705](https://github.com/sophiawang705)).
+
+## Table of Contents
+
+- [About](#about)
+- [Run Locally](#run-locally)
+  - [Windows](#windows)
+  - [macOS](#macos)
+  - [Linux](#linux)
+- [Architecture](#architecture)
+- [Database Setup](#database-setup)
+- [Store Data](#store-data)
+- [Security](#security)
+
+## Run Locally
+
+<a id="windows"></a>
+
+### Windows (Docker using WSL) — Tested & Verified by Juan Ventura-Romero :3 (@Juan-V-Tech)
+
+Tested with Windows PowerShell 5.1 (running in VS Code's terminal), Node.js 22.15.1, & MySQL 8.4!
+
+**Requirements — What you need!**
+
+- Node.js 22.15.1 or newer, npm, Docker Desktop, & of course a local copy of the repository!
+- **Optionally (but for the full experience)**: a Geoapify API key if you want to load stores and try reviews, ratings, & store details.
+
+#### 1. Get everything ready
+
+Open Docker Desktop to start the engine. Then open PowerShell in your repo folder & run the commands below from there.
+
+```powershell
+node --version
+npm.cmd ci
+docker version --format '{{.Server.Version}}'
+docker pull mysql:8.4
+```
+
+The Docker version command should print a server version. If you get an engine connection error, check that your Docker Desktop engine is running.
+
+#### 2. Start MySQL
+
+Run the following **once** to create your local database container.
+
+```powershell
+docker run --detach --name threadmap-mysql `
+  --publish 127.0.0.1:3307:3306 `
+  --env MYSQL_DATABASE=cs35l_project `
+  --env MYSQL_RANDOM_ROOT_PASSWORD=yes `
+  --env MYSQL_ROOT_HOST=localhost `
+  --volume threadmap-mysql-data:/var/lib/mysql `
+  --mount "type=bind,source=$($PWD.Path)\server\tables.sql,target=/docker-entrypoint-initdb.d/01-tables.sql,readonly" `
+  mysql:8.4
+
+docker logs threadmap-mysql
+```
+
+This loads the tables from `server/tables.sql` on the first startup. MySQL uses port `3306` inside Docker, and your app will connect through port `3307` on Windows. The volume keeps your data for next time.
+
+Wait until the logs say MySQL is ready for connections on port `3306`. You can run the logs command again if it's still starting.
+
+Find the line that starts with `GENERATED ROOT PASSWORD:` and keep that password somewhere safe as you will need it for the next step.
+
+#### 3. Make the app's database account
+
+```powershell
+docker exec -it threadmap-mysql mysql -u root -p
+```
+
+Paste the generated root password when prompted. Nothing will show up when you paste it for security reasons, so just hit Enter!
+
+At the `mysql>` prompt, run the following SQL below. Replace `CHOOSE_A_LOCAL_PASSWORD` with your own password. Save/Remember it somewhere so you can use it in the next step.
+
+```sql
+CREATE USER 'cs35l_app'@'%' IDENTIFIED BY 'CHOOSE_A_LOCAL_PASSWORD';
+GRANT SELECT, INSERT, UPDATE, DELETE ON cs35l_project.* TO 'cs35l_app'@'%';
+SHOW TABLES FROM cs35l_project;
+EXIT;
+```
+
+You should see the seven tables below:
+
+```text
+ratings
+reviews
+sessions
+stores
+user_avatars
+user_profiles
+users
+```
+
+The app will use `cs35l_app` to read and save data.
+
+#### 4. Set up your local settings
+
+If you already have `.env.local` skip these commands, otherwise run:
+
+```powershell
+Copy-Item .env.example .env.local
+notepad.exe .env.local
+```
+
+This will copy the `.env.example` and open the new `.env.local` in Notepad for you to edit.
+
+Edit the `.env.local` like this, using that password you just chose.
+
+```dotenv
+MYSQL_HOST=127.0.0.1
+MYSQL_PORT=3307
+MYSQL_USER=cs35l_app
+MYSQL_PASSWORD=CHOOSE_A_LOCAL_PASSWORD
+MYSQL_DATABASE=cs35l_project
+
+GEOAPIFY_API_KEY=
+```
+
+**Save the file!** You can leave the Geoapify key blank for now. `.env.local` is ignored by Git, thanks to our `.gitignore`.
+
+#### 5. Run the app!
+
+In one PowerShell window, start the API.
+
+```powershell
+npm run dev:server
+```
+
+Open a second PowerShell window in the same repo folder and start the frontend.
+
+```powershell
+npm run dev
+```
+
+Keep both windows open, then **Ctrl+click** the link Vite provides. Assuming port 5173 is available, this will be [http://localhost:5173](http://localhost:5173).
+
+Try signing up, adding a bio, & uploading a profile picture! Feel free to log out, refresh page, all your changes will be safe! Make a couple accounts even.
+
+**Note** You can use a fake email, a test password (yes, "password" is fine, I don't judge), & make multiple accounts with different emails! Your account and profile data are stored in your local MySQL database, and the app won't send you any account emails.
+
+The store list starts empty. Opening `/api/stores` on your Vite URL should show `[]` until you import some stores in the next optional **but extremely cool and recommended** step.
+
+#### 6. Load stores (optional)
+
+If you don't already have one, make an account at [Geoapify](https://myprojects.geoapify.com/). Then create a project & copy its API key into `GEOAPIFY_API_KEY` in `.env.local`. Save the file, then open a third PowerShell window in the repo folder.
+
+```powershell
+npm run import:stores
+```
+
+**This may take a while!** You'll see progress as it loads the store details, followed by `Imported ... stores`. My local run imported 278 stores, but your mileage may vary.
+
+Refresh the app and check out the store cards, map pins, & detail pages. You can also try leaving a rating and review while signed in. This is a fun way to test multiple accounts. See if you can find one account's review while signed into another! Review bomb that one thrift store you think is overpriced!
+
+For more on the import, see [Store data](#store-data).
+
+#### 7. Stop & come back later
+
+Press **Ctrl+C** in both app windows, then stop the database.
+
+```powershell
+docker stop threadmap-mysql
+```
+
+Next time, open Docker Desktop and start the existing container.
+
+```powershell
+docker start threadmap-mysql
+```
+
+Then run the two commands from step 5 again. Your account, profile, & imported stores will still be there!
+
+Thank you for trying out ThreadMap, launching Never!
+
+<a id="macos"></a>
+
+### MacOS — Not Tested! (Can someone add this if they have MacOS?)
+
+**Coming Soon**
+
+<a id="linux"></a>
+
+### Linux — Not Tested!
+
+**Coming Soon**
 
 ## Architecture
 
@@ -226,7 +414,7 @@ npm run import:stores
 
 - The region and categories are `LA_REGION` (the LA basin, Santa Monica to Pasadena, the Valley to Long Beach) and `STORE_CATEGORIES` in `server/importStores.js`.
 - Geoapify returns at most 500 places per search, so any search that hits 500 is split into four smaller areas and run again.
-- Every store gets a Place Details call (4 at a time, retrying when rate-limited). A full import is about 1,600 stores, uses about 1,700 Geoapify credits (the free plan allows 3,000 a day) and takes several minutes.
+- Every store gets a Place Details call (4 at a time, retrying when rate-limited). The number of stores and credits used depends on what Geoapify returns, and the import can take several minutes.
 - Each run updates existing stores in place (keeping their ids), adds new ones and removes ones Geoapify no longer returns, all in one transaction.
 - If Geoapify returns no stores, the import stops and the existing stores are kept.
 - `GET /api/stores` and `GET /api/stores/:id` serve the saved stores.
