@@ -5,6 +5,7 @@ import { pool } from './db.js'
 import { mysqlProfileRepository } from './profileDb.js'
 import { createProfileRouter } from './profileRoutes.js'
 import { parseAccountDetails } from './profileSettings.js'
+import { createRatingsRouter } from './ratingsRoutes.js'
 import { readSessionToken } from './session.js'
 import { mysqlReviewRepository } from './reviewDb.js'
 import { createReviewRouter } from './reviewRoutes.js'
@@ -141,6 +142,7 @@ export function createApp({
   app.use('/api/stores/:storeId/reviews', createReviewRouter({ reviewRepository, storeRepository, profileRepository }))
   app.use('/api/profile', createProfileRouter(profileRepository))
   app.use('/api/stores', createStoreRouter(storeRepository))
+  app.use('/api/stores', createRatingsRouter())
 
   return app
 }

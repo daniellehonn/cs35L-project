@@ -1,4 +1,13 @@
 // [GenAI Use] Documentation -------
+// [GenAI Use] Prompt ID: "MERGE-13-17-001"
+// [GenAI Use] Prompt: "prepare the merge, then tell me what commands im running to make it happen"
+// [GenAI Use] Model & effort: "GPT-6.2 Astra, effort unavailable"
+// [GenAI Use] Context: "StoreRating.jsx, StoreDetails.jsx and store-reviews.spec.js"
+// [GenAI Use] Changes made/location: "Isolated the reviews browser spec cache, stubbed ratings, and scoped the review error assertions."
+// [GenAI Use] Reflection: Waiting for Reflection
+// [GenAI Use] Documentation -------
+
+// [GenAI Use] Documentation -------
 // [GenAI Use] Prompt ID: "REVIEWS-UI-RED-001"
 /* [GenAI Use] Prompt: "Move on to the next step. Show a store's reviews on its page and let signed-in users add one. The add-review form goes above the review cards and is replaced by "You've reviewed this store."
 once the user has a review there. The form POSTs to the API and shows the new review first, then hides the form. Show the server's error if posting fails. Show a sign-in link if the user is signed out. Show "No reviews yet." if there are no reviews. Show an error if loading fails." */
@@ -25,7 +34,14 @@ const josieReview = { id: 3, author: 'josiebruin', body: 'Love the vintage racks
 let vite
 
 test.beforeAll(async () => {
-  vite = await createServer({ server: { host: '127.0.0.1', port: 0 } })
+  // [GenAI Use] Prompt ID: "MERGE-13-17-001"
+  // [GenAI Use] Prompt: "Prepare the ratings and reviews merge."
+  // [GenAI Use] LLM Response Start
+  vite = await createServer({
+    cacheDir: 'node_modules/.vite-playwright-store-reviews',
+    server: { host: '127.0.0.1', port: 0 },
+  })
+  // [GenAI Use] LLM Response End
   await vite.listen()
 })
 
@@ -41,6 +57,13 @@ async function mockApi(page, {
   postResponse = { status: 201, json: josieReview },
 } = {}) {
   const posted = []
+  // [GenAI Use] Prompt ID: "MERGE-13-17-001"
+  // [GenAI Use] Prompt: "Prepare the ratings and reviews merge."
+  // [GenAI Use] LLM Response Start
+  await page.route(`**/api/stores/${store.id}/rating`, route => route.fulfill({
+    json: { average: null, count: 0, myRating: null, canRate: signedIn },
+  }))
+  // [GenAI Use] LLM Response End
   await page.route(`**/api/stores/${store.id}`, route => route.fulfill({ json: store }))
   await page.route('**/api/profile', route => signedIn
     ? route.fulfill({ json: account })
@@ -60,6 +83,11 @@ async function mockApi(page, {
 const openStore = page => page.goto(new URL(`/stores/${store.id}`, vite.resolvedUrls.local[0]).href)
 const reviewCards = page => page.getByRole('article', { name: /^Review by / })
 const reviewBox = page => page.getByRole('textbox', { name: 'Your review' })
+// [GenAI Use] Prompt ID: "MERGE-13-17-001"
+// [GenAI Use] Prompt: "Prepare the ratings and reviews merge."
+// [GenAI Use] LLM Response Start
+const reviewAlert = page => page.locator('#store-reviews').getByRole('alert')
+// [GenAI Use] LLM Response End
 
 test.describe('store reviews', () => {
   test('shows the store\'s reviews as cards, in the order the API returns them', async ({ page }) => {
@@ -82,7 +110,7 @@ test.describe('store reviews', () => {
   test('shows an error when the reviews cannot be loaded', async ({ page }) => {
     await mockApi(page, { loadError: 'Unable to load reviews' })
     await openStore(page)
-    await expect(page.getByRole('alert')).toContainText('Unable to load reviews')
+    await expect(reviewAlert(page)).toContainText('Unable to load reviews')
     await expect(page.getByRole('heading', { name: store.name, level: 1 })).toBeVisible()
   })
 })
@@ -122,7 +150,7 @@ test.describe('adding a review', () => {
     await reviewBox(page).fill('Love the vintage racks.')
     await page.getByRole('button', { name: 'Post review' }).click()
 
-    await expect(page.getByRole('alert')).toContainText('Unable to save review')
+    await expect(reviewAlert(page)).toContainText('Unable to save review')
     await expect(reviewBox(page)).toHaveValue('Love the vintage racks.')
     await expect(reviewCards(page)).toHaveCount(2)
   })
