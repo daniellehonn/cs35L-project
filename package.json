@@ -11,7 +11,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "playwright test --grep-invert @mysql",
-    "test:mysql": "playwright test --grep @mysql"
+    "test:mysql": "playwright test --grep @mysql --workers=1"
   },
   "dependencies": {
     "express": "^5.3.0",
