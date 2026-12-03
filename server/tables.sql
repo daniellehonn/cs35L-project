@@ -1,10 +1,15 @@
 -- [GenAI Use] Documentation -------
 -- [GenAI Use] Prompt ID: "MERGE-13-17-001"
--- [GenAI Use] Prompt: "prepare the merge, then tell me what commands im running to make it happen"
--- [GenAI Use] Model & effort: "GPT-6.2 Astra, effort unavailable"
+-- [GenAI Use] Prompt: "Review PR #13 and PR #17. Explain what each adds, where the merge conflicts occur,
+--                     and why. Should both PRs be merged? If so, in what order?"
+-- [GenAI Use] Follow-up prompt: "Prepare the merge, then tell me which commands to run."
+-- [GenAI Use] Model & effort: "GPT-6.2 Astra, effort: High"
 -- [GenAI Use] Context: "PR 13 and PR 17 schema changes"
 -- [GenAI Use] Changes made/location: "Preserved the ratings and reviews tables in the merge."
--- [GenAI Use] Reflection: Waiting for Reflection
+-- [GenAI Use] Reflection: I used AI to understand how the two PRs fit together. One added star ratings and the other
+--                         added written reviews. Both added a table at the same spot in the schema, so resolving the
+--                         conflict meant keeping both table definitions. I ran the commit, push, and merge commands
+--                         myself so I could practice the steps and understand how to handle a similar merge next time.
 -- [GenAI Use] Documentation -------
 
 CREATE TABLE IF NOT EXISTS users (
@@ -69,7 +74,7 @@ CREATE TABLE IF NOT EXISTS stores (
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- [GenAI Use] Prompt ID: "MERGE-13-17-001"
--- [GenAI Use] Prompt: "Prepare the ratings and reviews merge."
+-- [GenAI Use] Prompt: "Review both PRs and prepare the ratings and reviews merge."
 -- [GenAI Use] LLM Response Start
 CREATE TABLE IF NOT EXISTS ratings (
   user_id INT NOT NULL,
