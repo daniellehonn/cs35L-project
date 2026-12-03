@@ -45,6 +45,7 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      - run: npx playwright install --with-deps --only-shell chromium
       - run: npm run test:mysql
         env:
           MYSQL_HOST: 127.0.0.1
