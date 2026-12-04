@@ -47,7 +47,7 @@
 // [GenAI Use] Model & effort: "GPT-6.2 Astra (Codex). Reasoning effort: Max"
 // [GenAI Use] Context: "server/session.js, server/profileDb.js, server/profile.test.js"
 // [GenAI Use] Changes made/location: "The profile router uses findActiveSession inside requireSession and handles its own sign-in responses."
-// [GenAI Use] Reflection: Waiting for Reflection
+// [GenAI Use] Reflection: Profile already had requireSession, so keeping that wrapper made sense. It still handles caching & the sign-in message.
 // [GenAI Use] Documentation -------
 
 import express, { Router } from 'express'

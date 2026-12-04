@@ -47,7 +47,8 @@
 // [GenAI Use] Model & effort: "GPT-6.2 Astra (Codex). Reasoning effort: Max"
 // [GenAI Use] Context: "src/components/SearchField.jsx, src/pages/People.jsx, tests/site.spec.js, tests/full-stack.spec.js"
 // [GenAI Use] Changes made/location: "PeopleSearch uses SearchField to update the query consumed by the debounced search."
-// [GenAI Use] Reflection: Waiting for Reflection
+// [GenAI Use] Reflection: Astra 6.2 found a lot more to refactor (and also consumed more tokens lol).
+//                         People borrows the search box now & still handles its own requests.
 // [GenAI Use] Documentation -------
 
 // [GenAI Use] Documentation -------
@@ -86,7 +87,8 @@
 // [GenAI Use] Context: "src/pages/People.jsx, tests/site.spec.js, tests/full-stack.spec.js"
 // [GenAI Use] Changes made/location: "Made the search status conditions explicit in PeopleSearch and
 //                                    gave the current response a descriptive name."
-// [GenAI Use] Reflection: Waiting for Reflection
+// [GenAI Use] Reflection: This was tiny. The current response got a clearer name & the status messages moved out of the JSX.
+//                         I wondered if the long chat was affecting the review, so I switched models for refactor 002.
 // [GenAI Use] Documentation -------
 
 // [GenAI Use] Documentation -------

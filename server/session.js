@@ -47,7 +47,7 @@
 // [GenAI Use] Model & effort: "GPT-6.2 Astra (Codex). Reasoning effort: Max"
 // [GenAI Use] Context: "server/peopleRoutes.js, server/profileRoutes.js, server/reviewRoutes.js, server/profileDb.js"
 // [GenAI Use] Changes made/location: "Extracted findActiveSession from the three routers. It reads the cookie, looks up the session, and checks its expiry."
-// [GenAI Use] Reflection: Waiting for Reflection
+// [GenAI Use] Reflection: This is the reuse I wanted. Three routes were checking the same cookie & expiration, so now that lives in one place.
 // [GenAI Use] Documentation -------
 
 export const readSessionToken = (req) =>

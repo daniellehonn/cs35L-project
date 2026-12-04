@@ -47,7 +47,7 @@
 // [GenAI Use] Model & effort: "GPT-6.2 Astra (Codex). Reasoning effort: Max"
 // [GenAI Use] Context: "server/session.js, server/profileDb.js, server/reviews.test.js"
 // [GenAI Use] Changes made/location: "The review creation route uses findActiveSession to identify the signed-in author."
-// [GenAI Use] Reflection: Waiting for Reflection
+// [GenAI Use] Reflection: Same idea here. Reviews gets the author from the session and lets the shared helper check if it's still valid.
 // [GenAI Use] Documentation -------
 
 // [GenAI Use] Documentation -------

@@ -47,7 +47,7 @@
 // [GenAI Use] Model & effort: "GPT-6.2 Astra (Codex). Reasoning effort: Max"
 // [GenAI Use] Context: "server/peopleDb.js, server/peopleRoutes.js, server/tables.sql, tests/full-stack.spec.js"
 // [GenAI Use] Changes made/location: "Added a private display name to the Friends only fixture and checked both signed-in People search API responses."
-// [GenAI Use] Reflection: Waiting for Reflection
+// [GenAI Use] Reflection: I thought the old test covered almost everything lol. A blank name can't really leak, so this checks that a real private name stays hidden and can't be searched.
 // [GenAI Use] Documentation -------
 
 // [GenAI Use] Documentation -------

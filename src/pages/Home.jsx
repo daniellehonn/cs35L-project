@@ -47,7 +47,7 @@
 // [GenAI Use] Model & effort: "GPT-6.2 Astra (Codex). Reasoning effort: Max"
 // [GenAI Use] Context: "src/components/SearchField.jsx, src/pages/Home.jsx, tests/home.spec.js"
 // [GenAI Use] Changes made/location: "Home passes its store search label, query, and setter to SearchField."
-// [GenAI Use] Reflection: Waiting for Reflection
+// [GenAI Use] Reflection: Barely any code changed here lol. Home already had a query that drives the store list & map pins.
 // [GenAI Use] Documentation -------
 
 // [GenAI Use] Documentation -------

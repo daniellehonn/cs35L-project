@@ -47,7 +47,7 @@
 // [GenAI Use] Model & effort: "GPT-6.2 Astra (Codex). Reasoning effort: Max"
 // [GenAI Use] Context: "src/components/SearchField.jsx, src/pages/StoreDirectory.jsx, tests/site.spec.js"
 // [GenAI Use] Changes made/location: "StoreDirectory uses SearchField with its existing filter handler, which resets pagination on input."
-// [GenAI Use] Reflection: Waiting for Reflection
+// [GenAI Use] Reflection: The small detail I liked here was keeping the directory's search handler. It still resets Show more when you type.
 // [GenAI Use] Documentation -------
 
 // [GenAI Use] Documentation -------

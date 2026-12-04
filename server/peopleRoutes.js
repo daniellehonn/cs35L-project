@@ -47,7 +47,7 @@
 // [GenAI Use] Model & effort: "GPT-6.2 Astra (Codex). Reasoning effort: Max"
 // [GenAI Use] Context: "server/session.js, server/profileDb.js, tests/full-stack.spec.js"
 // [GenAI Use] Changes made/location: "The People search route uses findActiveSession before looking up matches."
-// [GenAI Use] Reflection: Waiting for Reflection
+// [GenAI Use] Reflection: People search still asks you to sign in. The route can just call the shared lookup now.
 // [GenAI Use] Documentation -------
 
 // [GenAI Use] Documentation -------

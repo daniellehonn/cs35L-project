@@ -47,7 +47,7 @@
 // [GenAI Use] Model & effort: "GPT-6.2 Astra (Codex). Reasoning effort: Max"
 // [GenAI Use] Context: "src/pages/Home.jsx, src/pages/StoreDirectory.jsx, src/pages/People.jsx, src/components/SiteLayout.css"
 // [GenAI Use] Changes made/location: "Extracted the three pages' existing label, icon, and controlled search input into SearchField."
-// [GenAI Use] Reflection: Waiting for Reflection
+// [GenAI Use] Reflection: Same search box on three pages. Might as well write the markup once & let each page do its own thing.
 // [GenAI Use] Documentation -------
 
 // [GenAI Use] Prompt ID: "SOCIAL-PEOPLE-REFACTOR-002"
