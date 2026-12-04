@@ -127,17 +127,6 @@ export default function UserProfile() {
                 <textarea name="bio" rows="3" value={draft.bio} onChange={editField} disabled={saving} />
               </label>
             </div>
-
-            <div className="account-row">
-              <span className="icon-tile"><Icon name="link" /></span>
-              <div><strong>Linked accounts</strong><p>No social accounts connected</p></div>
-              <button type="button" disabled>Connect</button>
-            </div>
-            <div className="account-row">
-              <span className="icon-tile"><Icon name="privacy" /></span>
-              <div><strong>Password reset</strong><p>Available when sign-in is connected</p></div>
-              <button type="button" disabled>Reset</button>
-            </div>
           </SettingsSection>
 
           <SettingsSection id="privacy" title="Privacy" description="Choose who can see your activity and lists.">
