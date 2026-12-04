@@ -1,0 +1,72 @@
+/*
+ * [GenAI Use] Documentation -------
+ * [GenAI Use] Prompt ID: "SOCIAL-PEOPLE-GREEN-001"
+ * [GenAI Use] Prompt (first message):
+ * Read AGENTS.md. Follow test driven generation practices
+ *
+ * Goal: Add friends, followers, social feed, user search bar features
+ *
+ * we will do this on on branch called something along the lines of feature: user-to-user interactions
+ *
+ * Some User stories to start:
+ *
+ * As a influencer, I want to have people to follow me, so that they can see my reviews in a social feed.
+ *
+ * As a review reading shopper, I want to be able to click on a profile from a review if it is public, so that I can see the users profile and reviews
+ *
+ * As a friends-only user, I want when people follow me I have to follow them back, so that only friends (2 users following each other) can see my reviews. (otherwise reviews posted by friends-only accounts are Anonymous User.
+ *
+ * create more user stories applicable. we can refine them together.
+ *
+ * create good acceptance criteria.
+ *
+ * only technical details I want are to use searching the MySQL database in some way/shape to be included in this feature.
+ *
+ * Ensure your frontend, backend, & tests match the style of existing features in the repository.
+ *
+ * [GenAI Use] Prompt (follow-up):
+ * partial is fine. Imagine similar to Instagram. User, pfp, and bio public all other details are friends only
+ *
+ * Make 2 feeds. Discover which will show latest reviews & following which will show following reviews
+ *
+ * [GenAI Use] Follow-up to the follow-up: "Green slice next"
+ * [GenAI Use] Model & effort: "Unavailable"
+ * [GenAI Use] Context: "src/pages/StoreDirectory.css, src/components/SiteLayout.css, src/pages/People.jsx"
+ * [GenAI Use] Changes made/location: "Styled People results using the existing directory and avatar styles."
+ * [GenAI Use] Reflection: It's CSS. The professor said don't waste your time on CSS lol. It looks pretty and matches, I
+ *                         guess.
+ * [GenAI Use] Documentation -------
+ */
+
+/*
+ * [GenAI Use] Prompt ID: "SOCIAL-PEOPLE-GREEN-001"
+ * [GenAI Use] Prompt: "Style People search results."
+ * [GenAI Use] LLM Response Start
+ */
+.people-results {
+  display: grid;
+  gap: 12px;
+  max-width: 640px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.people-result {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: white;
+  overflow-wrap: anywhere;
+}
+
+.people-result .avatar { width: 40px; height: 40px; }
+.people-result strong { color: var(--indigo); }
+.people-result p { margin: 2px 0 0; }
+.people-result .people-bio { margin-top: 6px; color: var(--muted); white-space: pre-wrap; }
+/*
+ * [GenAI Use] LLM Response End
+ */
