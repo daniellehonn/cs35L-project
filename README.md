@@ -228,19 +228,20 @@ flowchart LR
 | Interface | Operations | Provided by | Required by |
 |---|---|---|---|
 | Static frontend | `GET /` (HTML, JS, CSS) | Vite Dev Server | React App |
-| HTTP API (proxy) | Auth: `POST /api/signup`, `POST /api/login`, `POST /api/logout`<br/>Profile: `GET`/`PUT /api/profile`, `GET`/`PUT`/`DELETE /api/profile/avatar`<br/>Stores: `GET /api/stores`, `GET /api/stores/:id`<br/>Ratings and reviews: `GET`/`PUT /api/stores/:id/rating`, `GET`/`POST /api/stores/:id/reviews` | Vite Dev Server | React App |
-| HTTP API (Express) | the same fourteen endpoints, forwarded unchanged | Express API Server | Vite Dev Server |
+| HTTP API (proxy) | Auth: `POST /api/signup`, `POST /api/login`, `POST /api/logout`<br/>Profile: `GET`/`PUT /api/profile`, `GET`/`PUT`/`DELETE /api/profile/avatar`<br/>Stores: `GET /api/stores`, `GET /api/stores/:id`<br/>Ratings and reviews: `GET`/`PUT /api/stores/:id/rating`, `GET`/`POST /api/stores/:id/reviews`<br/>People: `GET /api/people/search`, `GET /api/people/avatar` | Vite Dev Server | React App |
+| HTTP API (Express) | the same sixteen endpoints, forwarded unchanged | Express API Server | Vite Dev Server |
 | SQL (mysql2 pool) | `SELECT`/`INSERT`/`UPDATE`/`DELETE`; `START TRANSACTION`/`COMMIT`/`ROLLBACK` | MySQL Database | Express API Server (reads every table, writes all but `stores`), Store Importer (writes `stores`) |
 | Map tiles | `GET https://tile.openstreetmap.org/{z}/{x}/{y}.png` | OpenStreetMap | React App |
 | Places API | Geoapify Places and Place Details | Geoapify | Store Importer |
 
 How to read it: each circle is an interface, a solid line joins it to the component that provides it, and a dashed `requires` arrow comes from the component that uses it (Mermaid has no ball-and-socket shapes). `«external»` marks services outside the project.
 
-- The React App reaches our server only through the fourteen HTTP endpoints.
+- The React App reaches our server only through the sixteen HTTP endpoints.
 - Which page calls which endpoint:
   - on startup, to show the signed-in user in the header: `GET /api/profile`, plus `GET /api/profile/avatar` for the picture
   - `/` and `/stores`: `GET /api/stores`
   - `/stores/:storeId`: `GET /api/stores/:id`, `GET`/`PUT /api/stores/:id/rating`, `GET`/`POST /api/stores/:id/reviews`
+  - `/people` (when signed in): `GET /api/people/search`, plus `GET /api/people/avatar` for each result's picture
   - `/signup`: `POST /api/signup` or `POST /api/login`
   - `/profile`: `GET`/`PUT /api/profile`, `PUT`/`DELETE /api/profile/avatar`, `POST /api/logout`
 - The map on `/` loads its tiles straight from OpenStreetMap.
@@ -322,6 +323,7 @@ The database has seven tables. `users` is linked to its sessions, profile and pr
   - `stores`: `place_id`, `name`, `categories`, `neighborhood`, `lat`, `lon`, plus address, hours, contact and other Geoapify fields
   - `ratings`: `stars` (1–5), `updated_at`
   - `reviews`: `body`, `created_at`
+- If a profile's `visibility` is `friends`, People search hides its display name and won't match on it.
 - `username` is `UNIQUE` (the source of the 409 when saving a profile).
 - `users.email` and `stores.place_id` are also `UNIQUE`.
 - A second review of the same store returns 409. A second rating replaces the first.
