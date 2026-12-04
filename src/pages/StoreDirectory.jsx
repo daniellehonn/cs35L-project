@@ -1,4 +1,56 @@
 // [GenAI Use] Documentation -------
+// [GenAI Use] Prompt ID: "SOCIAL-PEOPLE-REFACTOR-002"
+// [GenAI Use] Prompt (first message):
+// Read AGENTS.md. Follow test driven generation practices
+//
+// Goal: Add friends, followers, social feed, user search bar features
+//
+// we will do this on on branch called something along the lines of feature: user-to-user interactions
+//
+// Some User stories to start:
+//
+// As a influencer, I want to have people to follow me, so that they can see my reviews in a social feed.
+//
+// As a review reading shopper, I want to be able to click on a profile from a review if it is public, so that I can see the users profile and reviews
+//
+// As a friends-only user, I want when people follow me I have to follow them back, so that only friends (2 users following each other) can see my reviews. (otherwise reviews posted by friends-only accounts are Anonymous User.
+//
+// create more user stories applicable. we can refine them together.
+//
+// create good acceptance criteria.
+//
+// only technical details I want are to use searching the MySQL database in some way/shape to be included in this feature.
+//
+// Ensure your frontend, backend, & tests match the style of existing features in the repository.
+//
+// [GenAI Use] Prompt (follow-up):
+// partial is fine. Imagine similar to Instagram. User, pfp, and bio public all other details are friends only
+//
+// Make 2 feeds. Discover which will show latest reviews & following which will show following reviews
+//
+// [GenAI Use] Follow-up to the follow-up: "Green slice next"
+// [GenAI Use] Follow-up to the follow-up to the follow-up: "final part refactor"
+// [GenAI Use] Model switch: "GPT-6.2 Sol (Codex) to GPT-6.2 Astra (Codex)"
+// [GenAI Use] Prompt: "anything else that could be refactored for this feature branch before i merge to main?"
+// [GenAI Use] Selected text:
+// The one thing I’d add before merging is a privacy assertion. The MySQL test creates a Friends-only user with a blank
+// display name. Give that user a distinctive display name, then verify that searching by username returns the account
+// with displayName: null and searching by the private display name returns no match. The SQL already implements both
+// rules, but the current test would still pass if either rule broke. full-stack.spec.js · peopleDb.js
+//
+// Two optional refactors stood out:
+// - Shared search field. Home, Store Directory, and People repeat the same label, icon, and input markup. This is the
+// smallest cleanup I’d consider now. Each page can pass its own label, placeholder, value, and change handler.
+// - Shared session lookup. People, Profile, and Reviews each read the cookie, look up the session, and check its
+// expiration. I’d extract that logic into server/session.js when you add the follow endpoint. Each route can keep its
+// own sign-in message.
+// [GenAI Use] Model & effort: "GPT-6.2 Astra (Codex). Reasoning effort: Max"
+// [GenAI Use] Context: "src/components/SearchField.jsx, src/pages/StoreDirectory.jsx, tests/site.spec.js"
+// [GenAI Use] Changes made/location: "StoreDirectory uses SearchField with its existing filter handler, which resets pagination on input."
+// [GenAI Use] Reflection: Waiting for Reflection
+// [GenAI Use] Documentation -------
+
+// [GenAI Use] Documentation -------
 // [GenAI Use] Prompt ID: "TM-HOME-GREEN-001"
 // [GenAI Use] Prompt: "Next" continues the Red prompt (TM-HOME-RED-001) in tests/home.spec.js. All TM-HOME prompt IDs are interconnected from that first big prompt in the session.
 // [GenAI Use] Model & effort: "GPT-6.2 Astra (Codex). Reasoning effort: Max"
@@ -7,6 +59,11 @@
 // [GenAI Use] Reflection: LLM is updating imports. Read the other files for more on my reflection for these changes.
 // [GenAI Use] Documentation -------
 import { useMemo, useState } from 'react'
+// [GenAI Use] Prompt ID: "SOCIAL-PEOPLE-REFACTOR-002"
+// [GenAI Use] Prompt: "Import the shared search field for Store Directory."
+// [GenAI Use] LLM Response Start
+import SearchField from '../components/SearchField.jsx'
+// [GenAI Use] LLM Response End
 import StoreCard from '../components/StoreCard.jsx'
 // [GenAI Use] Prompt ID: "TM-HOME-GREEN-001"
 // [GenAI Use] Prompt: "Read the shared catalog in the store directory."
@@ -44,12 +101,16 @@ function StoreDirectory() {
       </header>
 
       <div className="directory-controls">
-        <label className="explore-search">
-          <span className="explore-search-icon" aria-hidden="true" />
-          <span className="sr-only">Search stores or styles</span>
-          <input type="search" placeholder="Search stores, styles, or neighborhoods" value={query}
-            onChange={event => search(event.target.value)} />
-        </label>
+        {/* [GenAI Use] Prompt ID: "SOCIAL-PEOPLE-REFACTOR-002"
+            [GenAI Use] Prompt: "Use the shared field with the directory's filter and pagination handler."
+            [GenAI Use] LLM Response Start */}
+        <SearchField
+          label="Search stores or styles"
+          placeholder="Search stores, styles, or neighborhoods"
+          value={query}
+          onValueChange={search}
+        />
+        {/* [GenAI Use] LLM Response End */}
         <div className="explore-filters" role="group" aria-label="Store categories">
           {categories.map(tag => (
             <button type="button" key={tag} aria-pressed={tag === category} onClick={() => choose(tag)}>{tag}</button>

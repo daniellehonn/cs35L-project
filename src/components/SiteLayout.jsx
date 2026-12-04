@@ -29,7 +29,7 @@
 // Make 2 feeds. Discover which will show latest reviews & following which will show following reviews
 //
 // [GenAI Use] Follow-up to the follow-up: "Green slice next"
-// [GenAI Use] Model & effort: "Unavailable"
+// [GenAI Use] Model & effort: "GPT-6.2 Sol (Codex). Reasoning effort: High"
 // [GenAI Use] Context: "src/App.jsx, src/auth/authContext.js, tests/site.spec.js"
 // [GenAI Use] Changes made/location: "Added People to SiteHeader navigation for signed-in users."
 // [GenAI Use] Reflection: This file adds a link to People in the header. Not much to comment on here, since this was a

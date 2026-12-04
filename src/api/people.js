@@ -29,7 +29,7 @@
 // Make 2 feeds. Discover which will show latest reviews & following which will show following reviews
 //
 // [GenAI Use] Follow-up to the follow-up: "Green slice next"
-// [GenAI Use] Model & effort: "Unavailable"
+// [GenAI Use] Model & effort: "GPT-6.2 Sol (Codex). Reasoning effort: High"
 // [GenAI Use] Context: "src/api/reviews.js, server/peopleRoutes.js"
 // [GenAI Use] Changes made/location: "Added the searchPeople API client used by the People page."
 // [GenAI Use] Reflection: This file calls the People search API, which queries MySQL on the server.

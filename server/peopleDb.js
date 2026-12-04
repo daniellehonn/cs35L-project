@@ -29,7 +29,7 @@
 // Make 2 feeds. Discover which will show latest reviews & following which will show following reviews
 //
 // [GenAI Use] Follow-up to the follow-up: "Green slice next"
-// [GenAI Use] Model & effort: "Unavailable"
+// [GenAI Use] Model & effort: "GPT-6.2 Sol (Codex). Reasoning effort: High"
 // [GenAI Use] Context: "server/profileDb.js, server/tables.sql, tests/full-stack.spec.js"
 // [GenAI Use] Changes made/location: "Added a MySQL repository for People search and publicly visible profile
 //                                    pictures."

@@ -27,7 +27,7 @@
 // partial is fine. Imagine similar to Instagram. User, pfp, and bio public all other details are friends only
 //
 // Make 2 feeds. Discover which will show latest reviews & following which will show following reviews
-// [GenAI Use] Model & effort: "Unavailable"
+// [GenAI Use] Model & effort: "GPT-6.2 Sol (Codex). Reasoning effort: High"
 // [GenAI Use] Context: "AGENTS.md, src/App.jsx, src/components/SiteLayout.jsx, server/tables.sql, tests/site.spec.js,
 //                      tests/full-stack.spec.js"
 // [GenAI Use] Changes made/location: "Added the People navigation and search bar test in the people search suite."

@@ -29,7 +29,7 @@
 // Make 2 feeds. Discover which will show latest reviews & following which will show following reviews
 //
 // [GenAI Use] Follow-up to the follow-up: "Green slice next"
-// [GenAI Use] Model & effort: "Unavailable"
+// [GenAI Use] Model & effort: "GPT-6.2 Sol (Codex). Reasoning effort: High"
 // [GenAI Use] Context: "server/peopleRoutes.js, server/peopleDb.js, server/profileDb.js"
 // [GenAI Use] Changes made/location: "Wired the People router and repository into createApp."
 // [GenAI Use] Reflection: In this file, the agent just wired the People routes and repository into app.js.

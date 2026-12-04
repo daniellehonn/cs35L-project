@@ -1,4 +1,56 @@
 // [GenAI Use] Documentation -------
+// [GenAI Use] Prompt ID: "SOCIAL-PEOPLE-REFACTOR-002"
+// [GenAI Use] Prompt (first message):
+// Read AGENTS.md. Follow test driven generation practices
+//
+// Goal: Add friends, followers, social feed, user search bar features
+//
+// we will do this on on branch called something along the lines of feature: user-to-user interactions
+//
+// Some User stories to start:
+//
+// As a influencer, I want to have people to follow me, so that they can see my reviews in a social feed.
+//
+// As a review reading shopper, I want to be able to click on a profile from a review if it is public, so that I can see the users profile and reviews
+//
+// As a friends-only user, I want when people follow me I have to follow them back, so that only friends (2 users following each other) can see my reviews. (otherwise reviews posted by friends-only accounts are Anonymous User.
+//
+// create more user stories applicable. we can refine them together.
+//
+// create good acceptance criteria.
+//
+// only technical details I want are to use searching the MySQL database in some way/shape to be included in this feature.
+//
+// Ensure your frontend, backend, & tests match the style of existing features in the repository.
+//
+// [GenAI Use] Prompt (follow-up):
+// partial is fine. Imagine similar to Instagram. User, pfp, and bio public all other details are friends only
+//
+// Make 2 feeds. Discover which will show latest reviews & following which will show following reviews
+//
+// [GenAI Use] Follow-up to the follow-up: "Green slice next"
+// [GenAI Use] Follow-up to the follow-up to the follow-up: "final part refactor"
+// [GenAI Use] Model switch: "GPT-6.2 Sol (Codex) to GPT-6.2 Astra (Codex)"
+// [GenAI Use] Prompt: "anything else that could be refactored for this feature branch before i merge to main?"
+// [GenAI Use] Selected text:
+// The one thing I’d add before merging is a privacy assertion. The MySQL test creates a Friends-only user with a blank
+// display name. Give that user a distinctive display name, then verify that searching by username returns the account
+// with displayName: null and searching by the private display name returns no match. The SQL already implements both
+// rules, but the current test would still pass if either rule broke. full-stack.spec.js · peopleDb.js
+//
+// Two optional refactors stood out:
+// - Shared search field. Home, Store Directory, and People repeat the same label, icon, and input markup. This is the
+// smallest cleanup I’d consider now. Each page can pass its own label, placeholder, value, and change handler.
+// - Shared session lookup. People, Profile, and Reviews each read the cookie, look up the session, and check its
+// expiration. I’d extract that logic into server/session.js when you add the follow endpoint. Each route can keep its
+// own sign-in message.
+// [GenAI Use] Model & effort: "GPT-6.2 Astra (Codex). Reasoning effort: Max"
+// [GenAI Use] Context: "server/session.js, server/profileDb.js, server/reviews.test.js"
+// [GenAI Use] Changes made/location: "The review creation route uses findActiveSession to identify the signed-in author."
+// [GenAI Use] Reflection: Waiting for Reflection
+// [GenAI Use] Documentation -------
+
+// [GenAI Use] Documentation -------
 // [GenAI Use] Prompt ID: "REVIEWS-API-GREEN-001"
 // [GenAI Use] Prompt: 
 // User: A web developer trying to implement a reviews API that allows users to view and add reviews for stores.
@@ -13,7 +65,11 @@
 // [GenAI Use] Prompt: "Review routes: GET and POST /api/stores/:storeId/reviews."
 // [GenAI Use] LLM Response Start
 import { Router } from 'express'
-import { readSessionToken } from './session.js'
+// [GenAI Use] Prompt ID: "SOCIAL-PEOPLE-REFACTOR-002"
+// [GenAI Use] Prompt: "Import the shared active session lookup for Reviews."
+// [GenAI Use] LLM Response Start
+import { findActiveSession } from './session.js'
+// [GenAI Use] LLM Response End
 
 const MAX_REVIEW_LENGTH = 2000
 
@@ -41,11 +97,14 @@ export function createReviewRouter({ reviewRepository, storeRepository, profileR
   router.post('/', async (req, res) => {
     try {
       // The author always comes from the session cookie, never from the request body.
-      const token = readSessionToken(req)
-      const session = token ? await profileRepository.findSession(token) : null
-      if (!session || session.expiresAt <= Date.now()) {
+      // [GenAI Use] Prompt ID: "SOCIAL-PEOPLE-REFACTOR-002"
+      // [GenAI Use] Prompt: "Use the shared lookup to identify the author of a review."
+      // [GenAI Use] LLM Response Start
+      const session = await findActiveSession(req, profileRepository)
+      if (!session) {
         return res.status(401).json({ error: 'Please sign in to review this store.' })
       }
+      // [GenAI Use] LLM Response End
 
       const body = typeof req.body?.body === 'string' ? req.body.body.trim() : ''
       if (!body) return res.status(400).json({ error: 'Please write a review.' })
