@@ -1,7 +1,50 @@
+// [GenAI Use] Documentation -------
+// [GenAI Use] Prompt ID: "SOCIAL-PEOPLE-GREEN-001"
+// [GenAI Use] Prompt (first message):
+// Read AGENTS.md. Follow test driven generation practices
+//
+// Goal: Add friends, followers, social feed, user search bar features
+//
+// we will do this on on branch called something along the lines of feature: user-to-user interactions
+//
+// Some User stories to start:
+//
+// As a influencer, I want to have people to follow me, so that they can see my reviews in a social feed.
+//
+// As a review reading shopper, I want to be able to click on a profile from a review if it is public, so that I can see the users profile and reviews
+//
+// As a friends-only user, I want when people follow me I have to follow them back, so that only friends (2 users following each other) can see my reviews. (otherwise reviews posted by friends-only accounts are Anonymous User.
+//
+// create more user stories applicable. we can refine them together.
+//
+// create good acceptance criteria.
+//
+// only technical details I want are to use searching the MySQL database in some way/shape to be included in this feature.
+//
+// Ensure your frontend, backend, & tests match the style of existing features in the repository.
+//
+// [GenAI Use] Prompt (follow-up):
+// partial is fine. Imagine similar to Instagram. User, pfp, and bio public all other details are friends only
+//
+// Make 2 feeds. Discover which will show latest reviews & following which will show following reviews
+//
+// [GenAI Use] Follow-up to the follow-up: "Green slice next"
+// [GenAI Use] Model & effort: "GPT-6.2 Sol (Codex). Reasoning effort: High"
+// [GenAI Use] Context: "server/peopleRoutes.js, server/peopleDb.js, server/profileDb.js"
+// [GenAI Use] Changes made/location: "Wired the People router and repository into createApp."
+// [GenAI Use] Reflection: In this file, the agent just wired the People routes and repository into app.js.
+// [GenAI Use] Documentation -------
+
 import express from 'express'
 import { randomBytes, scrypt, timingSafeEqual } from 'node:crypto'
 import { promisify } from 'node:util'
 import { pool } from './db.js'
+// [GenAI Use] Prompt ID: "SOCIAL-PEOPLE-GREEN-001"
+// [GenAI Use] Prompt: "Register the People search API."
+// [GenAI Use] LLM Response Start
+import { mysqlPeopleRepository } from './peopleDb.js'
+import { createPeopleRouter } from './peopleRoutes.js'
+// [GenAI Use] LLM Response End
 import { mysqlProfileRepository } from './profileDb.js'
 import { createProfileRouter } from './profileRoutes.js'
 import { parseAccountDetails } from './profileSettings.js'
@@ -67,6 +110,11 @@ export function createApp({
   profileRepository = mysqlProfileRepository,
   storeRepository = mysqlStoreRepository,
   reviewRepository = mysqlReviewRepository,
+  // [GenAI Use] Prompt ID: "SOCIAL-PEOPLE-GREEN-001"
+  // [GenAI Use] Prompt: "Allow the People repository to be supplied like the other repositories."
+  // [GenAI Use] LLM Response Start
+  peopleRepository = mysqlPeopleRepository,
+  // [GenAI Use] LLM Response End
 } = {}) {
   const app = express()
   app.disable('x-powered-by')
@@ -141,6 +189,11 @@ export function createApp({
 
   app.use('/api/stores/:storeId/reviews', createReviewRouter({ reviewRepository, storeRepository, profileRepository }))
   app.use('/api/profile', createProfileRouter(profileRepository))
+  // [GenAI Use] Prompt ID: "SOCIAL-PEOPLE-GREEN-001"
+  // [GenAI Use] Prompt: "Mount the People search and avatar routes."
+  // [GenAI Use] LLM Response Start
+  app.use('/api/people', createPeopleRouter({ peopleRepository, profileRepository }))
+  // [GenAI Use] LLM Response End
   app.use('/api/stores', createStoreRouter(storeRepository))
   app.use('/api/stores', createRatingsRouter())
 

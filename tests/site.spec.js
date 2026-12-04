@@ -1,3 +1,50 @@
+// [GenAI Use] Documentation -------
+// [GenAI Use] Prompt ID: "SOCIAL-PEOPLE-RED-001"
+// [GenAI Use] Prompt (first message):
+// Read AGENTS.md. Follow test driven generation practices
+//
+// Goal: Add friends, followers, social feed, user search bar features
+//
+// we will do this on on branch called something along the lines of feature: user-to-user interactions
+//
+// Some User stories to start:
+//
+// As a influencer, I want to have people to follow me, so that they can see my reviews in a social feed.
+//
+// As a review reading shopper, I want to be able to click on a profile from a review if it is public, so that I can see the users profile and reviews
+//
+// As a friends-only user, I want when people follow me I have to follow them back, so that only friends (2 users following each other) can see my reviews. (otherwise reviews posted by friends-only accounts are Anonymous User.
+//
+// create more user stories applicable. we can refine them together.
+//
+// create good acceptance criteria.
+//
+// only technical details I want are to use searching the MySQL database in some way/shape to be included in this feature.
+//
+// Ensure your frontend, backend, & tests match the style of existing features in the repository.
+//
+// [GenAI Use] Prompt (follow-up):
+// partial is fine. Imagine similar to Instagram. User, pfp, and bio public all other details are friends only
+//
+// Make 2 feeds. Discover which will show latest reviews & following which will show following reviews
+// [GenAI Use] Model & effort: "GPT-6.2 Sol (Codex). Reasoning effort: High"
+// [GenAI Use] Context: "AGENTS.md, src/App.jsx, src/components/SiteLayout.jsx, server/tables.sql, tests/site.spec.js,
+//                      tests/full-stack.spec.js"
+// [GenAI Use] Changes made/location: "Added the People navigation and search bar test in the people search suite."
+// [GenAI Use] Reflection: I decided to prompt for this feature with user stories because I knew roughly what I wanted
+//                         for the user experience and how I wanted to implement it, namely using MySQL to have more
+//                         examples of the app searching the database as well as build a new feature.
+//
+//                         The tests themselves are simple. site.spec.js contains one test for the user search bar
+//                         that uses a mocked API and is fairly short. Meanwhile, the agent had a new behavior this
+//                         time. Since I now have a full-stack.spec.js file, the agent also generated an in-depth
+//                         end-to-end test!
+//
+//                         The end-to-end test covers a very specific case, which I enjoyed seeing. It finds a
+//                         Friends only account by partial username, then changes the query and checks that no
+//                         users are returned. That covered almost every edge case I could think of!
+// [GenAI Use] Documentation -------
+
 import { expect, test } from '@playwright/test'
 import { createServer } from 'vite'
 import { sampleStores } from './fixtures/stores.js'
@@ -208,3 +255,19 @@ test.describe('store directory', () => {
     await expect(page.getByRole('button', { name: 'Show more stores' })).toHaveCount(0)
   })
 })
+
+// [GenAI Use] Prompt ID: "SOCIAL-PEOPLE-RED-001"
+// [GenAI Use] Prompt: "Add a user search bar as the first slice of user-to-user interactions."
+// [GenAI Use] LLM Response Start
+test.describe('people search', () => {
+  test('opens People with a user search bar from the signed-in navigation', async ({ page }) => {
+    await mockApi(page, { signedIn: true })
+    await visit(page, '/')
+    await nav(page).getByRole('link', { name: 'People', exact: true }).click()
+
+    await expect(nav(page).getByRole('link', { name: 'People', exact: true }))
+      .toHaveAttribute('aria-current', 'page')
+    await expect(page.getByRole('searchbox', { name: /search people/i })).toBeVisible()
+  })
+})
+// [GenAI Use] LLM Response End
