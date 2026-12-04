@@ -5,6 +5,18 @@ ThreadMap helps you find clothing and thrift stores around LA, explore them on a
 
 Created by Angelique Masequesmay ([@angeliquemasequesmay](https://github.com/angeliquemasequesmay)), Cherry Ni ([@cherrynii](https://github.com/cherrynii)), Danielle Hon ([@daniellehonn](https://github.com/daniellehonn)), Juan Ventura-Romero ([@Juan-V-Tech](https://github.com/Juan-V-Tech)), & Sophia Wang ([@sophiawang705](https://github.com/sophiawang705)).
 
+### Features
+
+- **Explore map** — Browse stores from different categories across LA on an interactive map. Pins group stores into clusters, and picking a store from the list jumps to its pin.
+- **Store directory & search** — Search stores by name, neighborhood, category, or style, filter by category, scroll our catalog, & click **Show more stores** to see more.
+- **Store details** — Store have their own pages with the address, hours, & additional information.
+- **Ratings** — Signed-in users can rate stores 1 to 5 stars, see the average rating, & the number of ratings. Ratings can be updated if you ever change your mind.
+- **Reviews** — Signed-in users can write one review per store (up to 2,000 characters), and everyone can read them.
+- **Accounts** — Sign up, log in, & log out.
+- **Profiles** — Set a display name, username, bio, upload your profile picture, and choose whether your profile is Public or Friends only.
+- **People search** — Signed-in users can find other users by username or display name. Friends-only profiles show only their username, and their display name can't be searched.
+- **Real store data** — Stores come from Geoapify (OpenStreetMap data), imported into our own MySQL database.
+
 ## Table of Contents
 
 - [About](#about)
@@ -12,8 +24,9 @@ Created by Angelique Masequesmay ([@angeliquemasequesmay](https://github.com/ang
   - [Windows](#windows)
   - [macOS](#macos)
   - [Linux](#linux)
+- [Running Tests](#running-tests)
 - [Architecture](#architecture)
-- [Database Setup](#database-setup)
+- [Alternative Database Setup](#alternative-database-setup)
 - [Store Data](#store-data)
 - [Security](#security)
 
@@ -337,7 +350,68 @@ Thank you for trying out ThreadMap, launching Never!
 
 ### Linux — Not Tested!
 
-**Coming Soon**
+The Linux setup is roughly the same as the [macOS steps](#macos), using any terminal (bash or zsh). The differences:
+
+- **Docker:** Install Docker Engine (or Docker Desktop for Linux) and start it with:
+
+  ```bash
+  sudo systemctl start docker
+  ```
+
+  If `docker` commands give a permission error, put `sudo` in front of them, or add yourself to the `docker` group with `sudo usermod -aG docker $USER` and then log out & back in.
+- **Node.js:** Your distro's package may be too old. Install Node.js 22.15.1 or newer from [nodejs.org](https://nodejs.org/) or with [nvm](https://github.com/nvm-sh/nvm), then check with `node --version`.
+- **Step 4:** Open the settings file with `nano .env.local` (or any editor) instead of `open -e .env.local`. In nano, press **Ctrl+O** then **Enter** to save, and **Ctrl+X** to exit.
+- **Step 5:** Open a new terminal tab with **Ctrl+Shift+T**, and **Ctrl+click** the link Vite prints.
+- **Fedora/RHEL (SELinux):** If MySQL starts with no tables, replace the `--mount` line in step 2 with:
+
+  ```bash
+  --volume "$PWD/server/tables.sql:/docker-entrypoint-initdb.d/01-tables.sql:ro,z" \
+  ```
+
+  Then remove the container & volume with `docker rm -f threadmap-mysql && docker volume rm threadmap-mysql-data`, and run step 2 again.
+- **Running tests:** Use `npx playwright install --with-deps chromium` so Playwright also installs the system libraries Chromium needs. It might ask you for your `sudo` password.
+
+## Running Tests
+
+Install the test browser once:
+
+```bash
+npx playwright install chromium
+```
+
+**Browser & unit tests** (no database needed, the API is mocked):
+
+```bash
+npm test
+```
+
+**MySQL & full-stack e2e tests** need a separate test database. The tests refuse to run against anything other than `cs35l_profile_test`, and they create the tables themselves, so the test user needs full rights on that database. With the `threadmap-mysql` container running, open `docker exec -it threadmap-mysql mysql -u root -p` and run:
+
+```sql
+CREATE DATABASE IF NOT EXISTS cs35l_profile_test;
+CREATE USER IF NOT EXISTS 'profile_test'@'%' IDENTIFIED BY 'profile_test_password';
+GRANT ALL ON cs35l_profile_test.* TO 'profile_test'@'%';
+EXIT;
+```
+
+Using MySQL installed directly (no Docker)? Run the same SQL from `mysql -u root -p`, and use `MYSQL_HOST=localhost` & `MYSQL_PORT=3306` in the commands below.
+
+Then set the test settings in your terminal & run the tests:
+
+```powershell
+# Windows PowerShell
+$env:MYSQL_HOST="127.0.0.1"; $env:MYSQL_PORT="3307"; $env:MYSQL_DATABASE="cs35l_profile_test"
+$env:MYSQL_USER="profile_test"; $env:MYSQL_PASSWORD="profile_test_password"
+npm run test:mysql
+```
+
+```bash
+# macOS / Linux
+MYSQL_HOST=127.0.0.1 MYSQL_PORT=3307 MYSQL_DATABASE=cs35l_profile_test \
+MYSQL_USER=profile_test MYSQL_PASSWORD=profile_test_password npm run test:mysql
+```
+
+GitHub Actions runs both suites on every push (`.github/workflows/tests.yml`).
 
 ## Architecture
 
@@ -544,7 +618,9 @@ The diagram follows one profile save, from clicking "Save changes" to the server
 - Any other error returns 500 "Something went wrong. Please try again."
 - Loading the page works the same way: `GET /api/profile` checks the session, reads the profile with `findSettings` and the picture with `findAvatarVersion`, and returns 200, or 401/500 on failure.
 
-## Database setup
+## Alternative Database Setup
+
+This is for MySQL installations if you don't want to use Docker. Skip this if you followed the Docker steps above. Run these commands from the repo folder, and keep `MYSQL_HOST=localhost` & `MYSQL_PORT=3306` from `.env.example` in your `.env.local`.
 
 As a MySQL admin (root), create the schema and the app user:
 
@@ -574,6 +650,9 @@ npm run import:stores
 
 ## Security
 
+- Passwords aren't stored as plain text in a database. Every password is hashed with scrypt and a random salt. Logins compare hashes in constant time (`timingSafeEqual`).
+- SQL injection is protected against. All values from a users reach MySQL through `?` placeholders. This stops building SQL strings
+- Signing in creates a random 64-character session token, stored in the `sessions` table and checked on every request that needs an account.
 - The app connects as `cs35l_app`, which can only `SELECT`, `INSERT`, `UPDATE` and `DELETE` in `cs35l_project`. It cannot drop or alter tables, and there is no fallback to root.
 - `POST /api/logout` deletes the session row and clears the `access_token` cookie.
 - The session cookie is `httpOnly` and `sameSite: 'lax'`. It is also marked `secure` when `NODE_ENV=production`, so once deployed it is only sent over HTTPS, while local development over plain HTTP still works.
