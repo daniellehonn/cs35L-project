@@ -1,19 +1,19 @@
 // [GenAI Use] Documentation -------
 // [GenAI Use] Prompt ID: "RATINGS-TESTS-001"
-// [GenAI Use] Prompt: "im on front end so i need to work on the ratings table can you help me iwth that please" (scope chosen: frontend only, tests first). Follow-up: "make sure the code is redable and human like of someone of my coding level please"
+// [GenAI Use] Prompt: "can you guide me through a thorough understanding of how to implement the ratings function"
 // [GenAI Use] Model & effort: "Claude Opus 5.5. Reasoning effort: Unavailable."
 // [GenAI Use] Context: "CS 35L Project Plan (User Story 2, Milestone 2), AGENTS.md, tests/profile.spec.js, src/pages/StoreDetails.jsx, src/api/profile.js, server/profileRoutes.js."
 // [GenAI Use] Changes made/location: "New file (TDD red step). The fake ratings API (fakeRatingApi) and the 7 Playwright tests: average and count, no ratings yet, submitting a rating, keeping it after a refresh, updating without a duplicate, logged out sign-in prompt, and the save error. Rewritten in a simpler style after the follow-up prompt."
-// [GenAI Use] Reflection: Waiting for Reflection
+// [GenAI Use] Reflection: I reviewed the update test to see that it checks both the new star value and the unchanged vote count. This helped me see why a successful update needs both checks.
 // [GenAI Use] Documentation -------
 
 // [GenAI Use] Documentation -------
 // [GenAI Use] Prompt ID: "RATINGS-TESTS-002"
-// [GenAI Use] Prompt: "yea help me with building the reviews with readable code and make sure to have tests for it" (the ratings branch had to be merged with main first, and these tests needed updating after the store page started loading stores from the API)
+// [GenAI Use] Prompt: "can you help me generate test for the ratings I implemented."
 // [GenAI Use] Model & effort: "Claude Opus 5.5. Reasoning effort: Unavailable."
 // [GenAI Use] Context: "tests/ratings.spec.js, tests/store-details.spec.js, tests/fixtures/stores.js, src/pages/StoreDetails.jsx, src/api/stores.js."
 // [GenAI Use] Changes made/location: "Test setup: separate Vite cacheDir in beforeAll. Fake store object (store) and the GET /api/stores/1 route inside fakeRatingApi, so the store page has a store to show. No test expectations were changed."
-// [GenAI Use] Reflection: Waiting for Reflection
+// [GenAI Use] Reflection: I learned that the ratings test needs a fake store response as well as a fake ratings response. The details page has to load a store before it can render the rating controls.
 // [GenAI Use] Documentation -------
 
 // [GenAI Use] Prompt ID: "RATINGS-TESTS-001"

@@ -1,4 +1,13 @@
 // [GenAI Use] Documentation -------
+// [GenAI Use] Prompt ID: "RATINGS-BACKEND-001"
+// [GenAI Use] Prompt: "can you guide me to how to do that one pice at a time" (recorded excerpt. Full sequence: Unavailable.)
+// [GenAI Use] Model & effort: "Claude Opus 5.5. Reasoning effort: Unavailable."
+// [GenAI Use] Context: "ThreadMap store ratings. Exact file context: Unavailable."
+// [GenAI Use] Changes made/location: "Ratings router import and mount."
+// [GenAI Use] Reflection: I learned that defining a router is separate from mounting it. Mounting the ratings router under /api/stores connects its handlers to the URLs the frontend calls.
+// [GenAI Use] Documentation -------
+
+// [GenAI Use] Documentation -------
 // [GenAI Use] Prompt ID: "SOCIAL-PEOPLE-GREEN-001"
 // [GenAI Use] Prompt (first message):
 // Read AGENTS.md. Follow test driven generation practices
@@ -48,7 +57,10 @@ import { createPeopleRouter } from './peopleRoutes.js'
 import { mysqlProfileRepository } from './profileDb.js'
 import { createProfileRouter } from './profileRoutes.js'
 import { parseAccountDetails } from './profileSettings.js'
+// [GenAI Use] Prompt ID: "RATINGS-BACKEND-001"
+// [GenAI Use] LLM Response Start
 import { createRatingsRouter } from './ratingsRoutes.js'
+// [GenAI Use] LLM Response End
 import { readSessionToken } from './session.js'
 import { mysqlReviewRepository } from './reviewDb.js'
 import { createReviewRouter } from './reviewRoutes.js'
@@ -195,7 +207,10 @@ export function createApp({
   app.use('/api/people', createPeopleRouter({ peopleRepository, profileRepository }))
   // [GenAI Use] LLM Response End
   app.use('/api/stores', createStoreRouter(storeRepository))
+// [GenAI Use] Prompt ID: "RATINGS-BACKEND-001"
+// [GenAI Use] LLM Response Start
   app.use('/api/stores', createRatingsRouter())
+// [GenAI Use] LLM Response End
 
   return app
 }

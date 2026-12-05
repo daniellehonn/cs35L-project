@@ -1,3 +1,23 @@
+// [GenAI Use] Documentation -------
+// [GenAI Use] Prompt ID: "RATINGS-UI-001"
+// [GenAI Use] Prompt: "can you guide me through a thorough understanding of how to implement the ratings function" (recorded excerpt. Full sequence: Unavailable.)
+// [GenAI Use] Model & effort: "Claude Opus 5.5. Reasoning effort: Unavailable."
+// [GenAI Use] Context: "ThreadMap store ratings. Exact file context: Unavailable."
+// [GenAI Use] Changes made/location: "Original ratings component."
+// [GenAI Use] Reflection: I learned how the component uses the selected store ID to fetch the rating summary and uses the existing rating to decide whether to show Submit or Update.
+// [GenAI Use] Documentation -------
+
+// [GenAI Use] Documentation -------
+// [GenAI Use] Prompt ID: "RATINGS-ERROR-001"
+// [GenAI Use] Prompt: Exact prompt unavailable. Summary: Review the ratings error state so the page stops showing “Loading ratings…” when the request fails.
+// [GenAI Use] Model & effort: "Claude Opus 5.5. Reasoning effort: Unavailable."
+// [GenAI Use] Context: "ThreadMap store ratings. Exact file context: Unavailable."
+// [GenAI Use] Changes made/location: "Follow-up loading and error display."
+// [GenAI Use] Reflection: I learned to keep loading and error states distinct. Once loading fails, the summary no longer tells the user that ratings are still loading.
+// [GenAI Use] Documentation -------
+
+// [GenAI Use] Prompt ID: "RATINGS-UI-001"
+// [GenAI Use] LLM Response Start
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getRating, saveRating } from '../api/ratings.js'
@@ -35,7 +55,11 @@ export default function StoreRating({ storeId }) {
     setSaving(false)
   }
 
+// [GenAI Use] Prompt ID: "RATINGS-ERROR-001"
+// [GenAI Use] Prompt: Hide the loading message when a ratings request fails.
+// [GenAI Use] LLM Response Start
   let summary = error ? '' : 'Loading ratings...'
+// [GenAI Use] LLM Response End
   if (rating && rating.count === 0) {
     summary = 'No ratings yet'
   } else if (rating) {
@@ -89,3 +113,4 @@ export default function StoreRating({ storeId }) {
     </section>
   )
 }
+// [GenAI Use] LLM Response End

@@ -1,4 +1,13 @@
 // [GenAI Use] Documentation -------
+// [GenAI Use] Prompt ID: "RATINGS-UI-001"
+// [GenAI Use] Prompt: "can you guide me through a thorough understanding of how to implement the ratings function" (recorded excerpt. Full sequence: Unavailable.)
+// [GenAI Use] Model & effort: "Claude Opus 5.5. Reasoning effort: Unavailable."
+// [GenAI Use] Context: "ThreadMap store ratings. Exact file context: Unavailable."
+// [GenAI Use] Changes made/location: "Ratings component import and render for the selected store."
+// [GenAI Use] Reflection: I learned that passing store.id into StoreRating lets one reusable component load ratings for whichever store the details page is displaying.
+// [GenAI Use] Documentation -------
+
+// [GenAI Use] Documentation -------
 // [GenAI Use] Prompt ID: "TM-HOME-GREEN-001"
 // [GenAI Use] Prompt: "Next" continues the Red prompt (TM-HOME-RED-001) in tests/home.spec.js. All TM-HOME prompt IDs are interconnected from that first big prompt in the session.
 // [GenAI Use] Model & effort: "GPT-6.2 Astra (Codex). Reasoning effort: Max"
@@ -14,7 +23,10 @@ import { getStore } from '../api/stores.js'
 // [GenAI Use] LLM Response End
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+// [GenAI Use] Prompt ID: "RATINGS-UI-001"
+// [GenAI Use] LLM Response Start
 import StoreRating from '../components/StoreRating.jsx'
+// [GenAI Use] LLM Response End
 import StoreSwatch from '../components/StoreSwatch.jsx'
 import StoreReviews from '../components/StoreReviews.jsx'
 import './StoreDetails.css'
@@ -86,7 +98,14 @@ export default function StoreDetails() {
           )}
         </div>
 
+{/*
+  [GenAI Use] Prompt ID: "RATINGS-UI-001"
+  [GenAI Use] LLM Response Start
+*/}
         <StoreRating storeId={store.id} />
+{/*
+  [GenAI Use] LLM Response End
+*/}
 
         <section id="store-reviews" className="store-details__reviews">
           <h2>Reviews</h2>
