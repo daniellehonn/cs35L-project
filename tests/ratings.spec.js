@@ -1,3 +1,25 @@
+// [GenAI Use] Documentation -------
+// [GenAI Use] Prompt ID: "RATINGS-TESTS-001"
+// [GenAI Use] Prompt: "im on front end so i need to work on the ratings table can you help me iwth that please" (scope chosen: frontend only, tests first). Follow-up: "make sure the code is redable and human like of someone of my coding level please"
+// [GenAI Use] Model & effort: "Claude Opus 5.5. Reasoning effort: Unavailable."
+// [GenAI Use] Context: "CS 35L Project Plan (User Story 2, Milestone 2), AGENTS.md, tests/profile.spec.js, src/pages/StoreDetails.jsx, src/api/profile.js, server/profileRoutes.js."
+// [GenAI Use] Changes made/location: "New file (TDD red step). The fake ratings API (fakeRatingApi) and the 7 Playwright tests: average and count, no ratings yet, submitting a rating, keeping it after a refresh, updating without a duplicate, logged out sign-in prompt, and the save error. Rewritten in a simpler style after the follow-up prompt."
+// [GenAI Use] Reflection: Waiting for Reflection
+// [GenAI Use] Documentation -------
+
+// [GenAI Use] Documentation -------
+// [GenAI Use] Prompt ID: "RATINGS-TESTS-002"
+// [GenAI Use] Prompt: "yea help me with building the reviews with readable code and make sure to have tests for it" (the ratings branch had to be merged with main first, and these tests needed updating after the store page started loading stores from the API)
+// [GenAI Use] Model & effort: "Claude Opus 5.5. Reasoning effort: Unavailable."
+// [GenAI Use] Context: "tests/ratings.spec.js, tests/store-details.spec.js, tests/fixtures/stores.js, src/pages/StoreDetails.jsx, src/api/stores.js."
+// [GenAI Use] Changes made/location: "Test setup: separate Vite cacheDir in beforeAll. Fake store object (store) and the GET /api/stores/1 route inside fakeRatingApi, so the store page has a store to show. No test expectations were changed."
+// [GenAI Use] Reflection: Waiting for Reflection
+// [GenAI Use] Documentation -------
+
+// [GenAI Use] Prompt ID: "RATINGS-TESTS-001"
+// [GenAI Use] Prompt: "Write the ratings tests first (red step), in a simple readable style."
+// [GenAI Use] LLM Response Start
+
 import { expect, test } from '@playwright/test'
 import { createServer } from 'vite'
 
@@ -14,7 +36,11 @@ let vite
 
 test.beforeAll(async () => {
   vite = await createServer({
+    // [GenAI Use] Prompt ID: "RATINGS-TESTS-002"
+    // [GenAI Use] Prompt: "Update the ratings tests after the store page started loading stores from the API."
+    // [GenAI Use] LLM Response Start
     cacheDir: 'node_modules/.vite-playwright-ratings',
+    // [GenAI Use] LLM Response End
     server: { host: '127.0.0.1', port: 0 },
   })
   await vite.listen()
@@ -28,6 +54,9 @@ function storePage(id) {
   return new URL('/stores/' + id, vite.resolvedUrls.local[0]).href
 }
 
+// [GenAI Use] Prompt ID: "RATINGS-TESTS-002"
+// [GenAI Use] Prompt: "Update the ratings tests after the store page started loading stores from the API."
+// [GenAI Use] LLM Response Start
 // A fake store so the store page has something to show.
 const store = {
   id: 1,
@@ -38,13 +67,18 @@ const store = {
   categories: ['Clothing'],
   styles: [],
 }
+// [GenAI Use] LLM Response End
 
 // Fake backend for store 1.
 // otherRatings = ratings from other users, myRating = the logged in user's rating.
 async function fakeRatingApi(page, otherRatings, myRating, loggedIn = true) {
   const saved = { myRating: myRating, puts: [] }
 
+  // [GenAI Use] Prompt ID: "RATINGS-TESTS-002"
+  // [GenAI Use] Prompt: "Update the ratings tests after the store page started loading stores from the API."
+  // [GenAI Use] LLM Response Start
   await page.route('**/api/stores/1', (route) => route.fulfill({ json: store }))
+  // [GenAI Use] LLM Response End
 
   await page.route('**/api/stores/1/rating', async (route) => {
     const request = route.request()
@@ -179,3 +213,5 @@ test('shows an error if saving the rating fails', async ({ page }) => {
   // old rating is still there
   await expect(ratings.getByText('Your rating: 3 out of 5')).toBeVisible()
 })
+
+// [GenAI Use] LLM Response End
