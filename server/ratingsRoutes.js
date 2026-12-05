@@ -1,3 +1,14 @@
+// [GenAI Use] Documentation -------
+// [GenAI Use] Prompt ID: "RATINGS-BACKEND-001"
+// [GenAI Use] Prompt: "can you guide me to how to do that one pice at a time" (recorded excerpt. Full sequence: Unavailable.)
+// [GenAI Use] Model & effort: "Claude Opus 5.5. Reasoning effort: Unavailable."
+// [GenAI Use] Context: "ThreadMap store ratings. Exact file context: Unavailable."
+// [GenAI Use] Changes made/location: "Rating summary, session lookup, validation and MySQL persistence."
+// [GenAI Use] Reflection: I needed help connecting the React form to MySQL. I learned how the route gets the user from the existing session, checks the star value, saves the rating, and returns the updated summary.
+// [GenAI Use] Documentation -------
+
+// [GenAI Use] Prompt ID: "RATINGS-BACKEND-001"
+// [GenAI Use] LLM Response Start
 import { Router } from 'express'
 import { pool } from './db.js'
 import { mysqlProfileRepository } from './profileDb.js'
@@ -78,3 +89,4 @@ export function createRatingsRouter() {
 
   return router
 }
+// [GenAI Use] LLM Response End

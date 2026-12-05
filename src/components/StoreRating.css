@@ -1,14 +1,47 @@
+/*
+ * [GenAI Use] Documentation -------
+ * [GenAI Use] Prompt ID: "RATINGS-UI-001"
+ * [GenAI Use] Prompt: "can you guide me through a thorough understanding of how to implement the ratings function" (recorded excerpt. Full sequence: Unavailable.)
+ * [GenAI Use] Model & effort: "Claude Opus 5.5. Reasoning effort: Unavailable."
+ * [GenAI Use] Context: "ThreadMap store ratings. Exact file context: Unavailable."
+ * [GenAI Use] Changes made/location: "Original ratings panel and control styles."
+ * [GenAI Use] Reflection: I learned how rating-specific styles can keep the average, vote count, and controls readable within the store details page.
+ * [GenAI Use] Documentation -------
+ */
+
+/*
+ * [GenAI Use] Documentation -------
+ * [GenAI Use] Prompt ID: "RATINGS-FOLLOWUP-001"
+ * [GenAI Use] Prompt: "i also dont like the font size of the ratings" (recorded excerpt. Full sequence: Unavailable.)
+ * [GenAI Use] Model & effort: "Claude Opus 5.5. Reasoning effort: Unavailable."
+ * [GenAI Use] Context: "ThreadMap store ratings. Exact file context: Unavailable."
+ * [GenAI Use] Changes made/location: "Follow-up rating typography and link spacing."
+ * [GenAI Use] Reflection: I asked for a smaller ratings font after looking at the page. Reducing the size and weight kept the average readable without making it dominate the store details.
+ * [GenAI Use] Documentation -------
+ */
+
+/*
+ * [GenAI Use] Prompt ID: "RATINGS-UI-001"
+ * [GenAI Use] LLM Response Start
+ */
 .store-rating {
   margin-top: 28px;
   padding-top: 24px;
   border-top: 1px solid #dce2e7;
 }
 
+/*
+ * [GenAI Use] Prompt ID: "RATINGS-FOLLOWUP-001"
+ * [GenAI Use] LLM Response Start
+ */
 .store-rating__average {
   margin: 0;
   font-size: 18px;
   font-weight: 600;
 }
+/*
+ * [GenAI Use] LLM Response End
+ */
 
 .store-rating__count,
 .store-rating__mine {
@@ -16,10 +49,17 @@
   color: #526674;
 }
 
+/*
+ * [GenAI Use] Prompt ID: "RATINGS-FOLLOWUP-001"
+ * [GenAI Use] LLM Response Start
+ */
 .store-rating a {
   display: inline-block;
   margin-top: 8px;
 }
+/*
+ * [GenAI Use] LLM Response End
+ */
 
 .store-rating form {
   margin-top: 16px;
@@ -63,3 +103,6 @@
 .store-rating__error {
   color: #b42318;
 }
+/*
+ * [GenAI Use] LLM Response End
+ */

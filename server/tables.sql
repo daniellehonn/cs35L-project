@@ -1,4 +1,13 @@
 -- [GenAI Use] Documentation -------
+-- [GenAI Use] Prompt ID: "RATINGS-BACKEND-001"
+-- [GenAI Use] Prompt: "can you guide me to how to do that one pice at a time" (recorded excerpt. Full sequence: Unavailable.)
+-- [GenAI Use] Model & effort: "Claude Opus 5.5. Reasoning effort: Unavailable."
+-- [GenAI Use] Context: "ThreadMap store ratings. Exact file context: Unavailable."
+-- [GenAI Use] Changes made/location: "Initial ratings table. The existing merge annotation also covers later integration edits."
+-- [GenAI Use] Reflection: I learned why the user ID and store ID belong in the same primary key. Together they identify one vote, which makes it possible to update a rating without adding a second vote.
+-- [GenAI Use] Documentation -------
+
+-- [GenAI Use] Documentation -------
 -- [GenAI Use] Prompt ID: "MERGE-13-17-001"
 -- [GenAI Use] Prompt: "Review PR #13 and PR #17. Explain what each adds, where the merge conflicts occur,
 --                     and why. Should both PRs be merged? If so, in what order?"
@@ -77,6 +86,8 @@ CREATE TABLE IF NOT EXISTS stores (
 -- [GenAI Use] Prompt: "Review both PRs and prepare the ratings and reviews merge."
 -- [GenAI Use] LLM Response Start
 CREATE TABLE IF NOT EXISTS ratings (
+-- [GenAI Use] Prompt ID: "RATINGS-BACKEND-001"
+-- [GenAI Use] LLM Response Start
   user_id INT NOT NULL,
   store_id INT NOT NULL,
   stars TINYINT NOT NULL,
@@ -84,6 +95,7 @@ CREATE TABLE IF NOT EXISTS ratings (
   PRIMARY KEY (user_id, store_id),
   CHECK (stars BETWEEN 1 AND 5),
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+-- [GenAI Use] LLM Response End
   FOREIGN KEY (store_id) REFERENCES stores(id) ON DELETE CASCADE
 );
 
